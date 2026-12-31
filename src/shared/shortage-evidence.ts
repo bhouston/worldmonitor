@@ -55,9 +55,10 @@ export const SHORTAGE_RECONFIRM_DAYS = 14;
  */
 export function deriveShortageEvidenceQuality(
   ev: ShortageEvidenceInput | null | undefined,
-  nowMs: number = Date.now(),
+  now?: number,
 ): EvidenceQuality {
-  if (!ev) return 'thin';
+  const nowMs = now === undefined ? Date.now() : now;
+  if (ev === null || ev === undefined) return 'thin';
   const confidence = ev.classifierConfidence ?? 0;
   const sources = ev.evidenceSources ?? [];
   const authoritativeCount = sources.filter(s =>
@@ -72,14 +73,15 @@ export function deriveShortageEvidenceQuality(
 
 function isOlderThan(iso: string | undefined, days: number, nowMs: number): boolean {
   if (!iso) return true;
-  const t = Date.parse(iso);
+  const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return true;
   const ageDays = (nowMs - t) / (1000 * 60 * 60 * 24);
   return ageDays > days;
 }
 
 /** Whether a shortage was confirmed within the decay window, so it can be read as current. */
-export function isShortageReconfirmed(lastConfirmed: string | undefined, nowMs: number = Date.now()): boolean {
+export function isShortageReconfirmed(lastConfirmed: string | undefined, now?: number): boolean {
+  const nowMs = now === undefined ? Date.now() : now;
   return !isOlderThan(lastConfirmed, SHORTAGE_RECONFIRM_DAYS, nowMs);
 }
 
@@ -92,7 +94,7 @@ export function newestShortageConfirmation(rows: ReadonlyArray<{ lastConfirmed?:
   let newest = '';
   let newestMs = -Infinity;
   for (const row of rows) {
-    const t = row.lastConfirmed ? Date.parse(row.lastConfirmed) : NaN;
+    const t = row.lastConfirmed ? new Date(row.lastConfirmed).getTime() : NaN;
     if (Number.isFinite(t) && t > newestMs) {
       newestMs = t;
       newest = row.lastConfirmed!;

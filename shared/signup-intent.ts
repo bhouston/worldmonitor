@@ -4,5 +4,5 @@ const intents = ['workspace-save', 'follow', 'trial', 'plan', 'other'] as const;
 export type SignupIntent = typeof intents[number];
 
 export function parseSignupIntent(raw: unknown): SignupIntent | undefined {
-  return intents.find(intent => intent === raw);
+  return typeof raw === 'string' && (intents as readonly string[]).includes(raw) ? raw as SignupIntent : undefined;
 }

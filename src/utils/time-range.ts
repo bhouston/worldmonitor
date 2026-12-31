@@ -3,17 +3,18 @@ export type TimeRange = '1h' | '6h' | '24h' | '48h' | '7d' | 'all';
 
 const HOUR_MS = 60 * 60 * 1000;
 
-export const TIME_RANGE_MS: Record<TimeRange, number> = {
+export const TIME_RANGE_MS: Readonly<Record<TimeRange, number>> = Object.freeze({
   '1h': HOUR_MS,
   '6h': 6 * HOUR_MS,
   '24h': 24 * HOUR_MS,
   '48h': 48 * HOUR_MS,
   '7d': 7 * 24 * HOUR_MS,
   all: Infinity,
-};
+});
 
 /** Oldest event time the range shows, or null for all. */
-export function timeRangeCutoff(range: TimeRange, now = Date.now()): number | null {
+export function timeRangeCutoff(range: TimeRange, nowMs?: number): number | null {
+  const now = nowMs === undefined ? Date.now() : nowMs;
   const span = TIME_RANGE_MS[range];
   return Number.isFinite(span) ? now - span : null;
 }
@@ -23,7 +24,8 @@ export function timeRangeCutoff(range: TimeRange, now = Date.now()): number | nu
  * Keep the full 28d cache visible at the map's default 7d window (and all)
  * while still honoring explicit shorter windows (1h-48h).
  */
-export function outageTimeRangeCutoff(range: TimeRange, now = Date.now()): number | null {
+export function outageTimeRangeCutoff(range: TimeRange, nowMs?: number): number | null {
+  const now = nowMs === undefined ? Date.now() : nowMs;
   if (range === '7d' || range === 'all') return null;
   return timeRangeCutoff(range, now);
 }
@@ -42,9 +44,9 @@ export function parseTimestamp(value: Date | string | number | undefined | null)
 export function intervalOverlapsTimeRange(
   start: Date | string | number | null | undefined,
   end: Date | string | number | null | undefined,
-  cutoff: number | null,
-  now = Date.now(),
+  cutoff: number | null,nowMs?: number,
 ): boolean {
+  const now = nowMs === undefined ? Date.now() : nowMs;
   if (cutoff == null) return true;
   const startMs = parseTimestamp(start);
   if (startMs == null) return true;

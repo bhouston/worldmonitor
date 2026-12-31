@@ -127,7 +127,7 @@ export const AGENT_REF_PREFIX = 'agent';
  * Accepted shape of a `?ref=` value under the agent namespace. Bounded and
  * charset-restricted before it is stored anywhere or rendered.
  */
-export const AGENT_REF_PATTERN = /^agent(?:-[a-z0-9]{1,24}){0,2}$/;
+export const AGENT_REF_PATTERN = Object.freeze(/^agent(?:-[a-z0-9]{1,24}){0,2}$/);
 
 /** localStorage key for the first-touch agent ref. */
 export const AGENT_REF_STORAGE_KEY = 'wm-agent-ref';

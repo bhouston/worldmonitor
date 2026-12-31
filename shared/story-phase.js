@@ -43,9 +43,10 @@ export function isStoryPhase(phase) {
  * @param {number} [nowMs]
  * @returns {'breaking' | 'developing' | 'sustained'}
  */
-export function deriveCoreStoryPhase(track, nowMs = Date.now()) {
+export function deriveCoreStoryPhase(track, nowMs) {
+  const now = nowMs === undefined ? Date.now() : nowMs;
   const mentionCount = track.mentionCount ?? 1;
-  const ageMs = nowMs - track.firstSeen;
+  const ageMs = now - track.firstSeen;
   if (mentionCount <= 1) return 'breaking';
   if (mentionCount <= 5 && ageMs < DEVELOPING_MAX_AGE_MS) return 'developing';
   return 'sustained';
@@ -58,10 +59,11 @@ export function deriveCoreStoryPhase(track, nowMs = Date.now()) {
  * @param {number} [nowMs]
  * @returns {StoryPhase}
  */
-export function deriveNotificationStoryPhase(track, nowMs = Date.now()) {
-  const silenceMs = nowMs - track.lastSeen;
+export function deriveNotificationStoryPhase(track, nowMs) {
+  const now = nowMs === undefined ? Date.now() : nowMs;
+  const silenceMs = now - track.lastSeen;
   if (silenceMs > FADING_SILENCE_MS) return 'fading';
-  return deriveCoreStoryPhase(track, nowMs);
+  return deriveCoreStoryPhase(track, now);
 }
 
 /**

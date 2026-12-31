@@ -3,11 +3,11 @@ import {
   type MissionPresetId,
 } from './mission-domain';
 
-export const CHECKOUT_SURFACES = [
+export const CHECKOUT_SURFACES = Object.freeze([
   'dashboard',
   'dashboard-resume',
   'mission-preview',
-] as const;
+] as const);
 
 export type CheckoutSurface = (typeof CHECKOUT_SURFACES)[number];
 
@@ -62,11 +62,10 @@ export interface CheckoutAttemptRecord {
   context: CheckoutContext;
 }
 
-const CHECKOUT_SURFACE_SET = new Set<string>(CHECKOUT_SURFACES);
 const PANEL_KEY_PATTERN = /^[a-z][a-zA-Z0-9-]{0,39}$/;
 
 export function isCheckoutSurface(value: unknown): value is CheckoutSurface {
-  return typeof value === 'string' && CHECKOUT_SURFACE_SET.has(value);
+  return typeof value === 'string' && (CHECKOUT_SURFACES as readonly string[]).includes(value);
 }
 
 export function parseCheckoutPanelKey(value: unknown): string | null {

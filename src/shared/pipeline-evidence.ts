@@ -77,9 +77,10 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
  */
 export function derivePipelinePublicBadge(
   evidence: PipelineEvidenceInput | null | undefined,
-  nowMs: number = Date.now(),
+  now?: number,
 ): PipelinePublicBadge {
-  if (!evidence) return 'disputed';
+  const nowMs = now === undefined ? Date.now() : now;
+  if (evidence === null || evidence === undefined) return 'disputed';
   if (isPipelineLifecycleState(evidence.lifecycleState)) return evidence.lifecycleState;
 
   const stale = isStale(evidence.lastEvidenceUpdate, nowMs);
@@ -127,7 +128,7 @@ export function derivePipelinePublicBadge(
 
 function isStale(iso: string | undefined, nowMs: number): boolean {
   if (!iso) return true;
-  const t = Date.parse(iso);
+  const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return true;
   return nowMs - t > PIPELINE_EVIDENCE_STALENESS_DAYS * MS_PER_DAY;
 }
@@ -144,7 +145,7 @@ export function pipelineBadgeExpiryMs(
   badge: PipelinePublicBadge,
 ): number {
   if (badge !== 'offline' && badge !== 'reduced') return Infinity;
-  const updatedMs = Date.parse(evidence?.lastEvidenceUpdate ?? '');
+  const updatedMs = new Date(evidence?.lastEvidenceUpdate ?? '').getTime();
   if (Number.isNaN(updatedMs)) return Infinity;
   return updatedMs + PIPELINE_EVIDENCE_STALENESS_DAYS * MS_PER_DAY;
 }
@@ -193,8 +194,8 @@ export function pickNewerIsoTimestamp(
   a: string | undefined,
   b: string | undefined,
 ): string {
-  const ta = a ? Date.parse(a) : NaN;
-  const tb = b ? Date.parse(b) : NaN;
+  const ta = a ? new Date(a).getTime() : NaN;
+  const tb = b ? new Date(b).getTime() : NaN;
   if (Number.isFinite(ta) && Number.isFinite(tb)) {
     return ta >= tb ? (a || '') : (b || '');
   }

@@ -54,4 +54,4 @@ export type {
   DeclarativeSensorFormat,
   DeclarativeSensorSpec,
   ProjectedZeroDaySensorSummary,
-} from './investigation-domain-core.js';
+} from './investigation-domain-core.d.ts';

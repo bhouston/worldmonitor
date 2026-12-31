@@ -8,7 +8,7 @@ export interface CountryBox {
 }
 
 function usableBox(box: CountryBox): boolean {
-  return Object.values(box).every(Number.isFinite)
+  return Number.isFinite(box.south) && Number.isFinite(box.west) && Number.isFinite(box.north) && Number.isFinite(box.east)
     && box.south >= -90 && box.north <= 90 && box.south <= box.north
     && box.west >= -180 && box.west <= 180 && box.east >= -180 && box.east <= 180
     && (box.east - box.west < 360 || box.south === -90 || box.north === 90);

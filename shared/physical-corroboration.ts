@@ -42,7 +42,7 @@ export const PHYSICAL_CLAIM_STATES = [
 
 export type PhysicalClaimState = (typeof PHYSICAL_CLAIM_STATES)[number];
 
-export const CLAIM_CATEGORIES = [
+export const CLAIM_CATEGORIES = Object.freeze([
   'kinetic_strike',
   'fire_industrial',
   'maritime_incident',
@@ -50,7 +50,7 @@ export const CLAIM_CATEGORIES = [
   'infra_outage',
   'seismic_event',
   'general',
-] as const;
+] as const);
 
 export type ClaimCategory = (typeof CLAIM_CATEGORIES)[number];
 
@@ -281,7 +281,6 @@ export interface PhysicalReplaySummary {
 }
 
 const SENSOR_READ_STATE_SET: ReadonlySet<string> = new Set(SENSOR_READ_STATES);
-const CLAIM_CATEGORY_SET: ReadonlySet<string> = new Set(CLAIM_CATEGORIES);
 const SPACETIME_SOURCE_SET: ReadonlySet<string> = new Set(SPACETIME_SOURCES);
 
 /** Validates spatial coordinates, time window, source kind, and confidence bounds. */
@@ -379,7 +378,7 @@ function collectModalitiesInState(
 }
 
 function resolveCategory(raw: ClaimCategory | undefined): ClaimCategory {
-  return typeof raw === 'string' && CLAIM_CATEGORY_SET.has(raw) ? raw : 'general';
+  return typeof raw === 'string' && (CLAIM_CATEGORIES as readonly string[]).includes(raw) ? raw : 'general';
 }
 
 function resolveConfidenceFloor(raw: number | undefined): number {

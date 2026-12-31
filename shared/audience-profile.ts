@@ -64,13 +64,13 @@ export const ABOUT_YOU_KEY_QUESTIONS = ['primaryUse', 'usageContext'] as const;
 export const ABOUT_YOU_FREE_TEXT_MAX = 280;
 
 /** Where an answer or skip was given. */
-export const ABOUT_YOU_SURFACES = [
+export const ABOUT_YOU_SURFACES = Object.freeze([
   'dashboard',
   'activation',
   'mcp-connect',
   'churn-ask',
   'churn-email',
-] as const;
+] as const);
 export type AboutYouSurface = (typeof ABOUT_YOU_SURFACES)[number];
 
 /**

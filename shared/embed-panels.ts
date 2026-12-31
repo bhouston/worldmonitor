@@ -22,7 +22,7 @@ export type EmbedPanelId = (typeof EMBED_PANEL_IDS)[number];
  * read from the edge. `embed-url.ts` derives its ids from this list, so the
  * two cannot drift.
  */
-export const EMBED_LAYER_IDS = [
+export const EMBED_LAYER_IDS = Object.freeze([
   'conflicts',
   'earthquakes',
   'protests',
@@ -37,7 +37,7 @@ export const EMBED_LAYER_IDS = [
   'centralBanks',
   'commodityHubs',
   'gulfInvestments',
-] as const;
+] as const);
 
 export type EmbedLayerId = (typeof EMBED_LAYER_IDS)[number];
 
@@ -134,14 +134,13 @@ const PANEL_DEF_BY_ID = new Map<EmbedPanelId, EmbedPanelDefinition>(
   EMBEDDABLE_PANELS.map((panel) => [panel.id, panel]),
 );
 
-const EMBED_LAYER_ID_SET: ReadonlySet<string> = new Set(EMBED_LAYER_IDS);
 
 export function isEmbedPanelId(value: string): value is EmbedPanelId {
   return PANEL_DEF_BY_ID.has(value as EmbedPanelId);
 }
 
 export function isEmbedLayerId(value: string): value is EmbedLayerId {
-  return EMBED_LAYER_ID_SET.has(value);
+  return (EMBED_LAYER_IDS as readonly string[]).includes(value);
 }
 
 export function parseEmbedPanelId(value: string | null | undefined): EmbedPanelId | null {

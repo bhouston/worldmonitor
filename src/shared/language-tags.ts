@@ -60,7 +60,8 @@ export function resolveLanguageTag(lng: string, supported: ReadonlySet<string>):
   const base = subtags[0] || 'en';
 
   if (base === 'zh') {
-    const { script, region } = parseSubtags(subtags.slice(1));
+    const rest = subtags.slice(1);
+    const { script, region } = parseSubtags(rest);
     if (script === 'hant') return 'zh-TW';
     if (!script && TRADITIONAL_CHINESE_REGIONS.has(region)) return 'zh-TW';
   }

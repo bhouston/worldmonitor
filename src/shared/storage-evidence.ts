@@ -74,9 +74,10 @@ export function normalizeCropHalfSizeKm(value: unknown): number | undefined {
  */
 export function deriveStoragePublicBadge(
   evidence: StorageEvidenceInput | null | undefined,
-  nowMs: number = Date.now(),
+  now?: number,
 ): StoragePublicBadge {
-  if (!evidence) return 'disputed';
+  const nowMs = now === undefined ? Date.now() : now;
+  if (evidence === null || evidence === undefined) return 'disputed';
 
   const stale = isStorageEvidenceStale(evidence.lastEvidenceUpdate, nowMs);
   const physical = evidence.physicalState;
@@ -113,9 +114,10 @@ export function deriveStoragePublicBadge(
   return 'disputed';
 }
 
-export function isStorageEvidenceStale(iso: string | undefined, nowMs: number = Date.now()): boolean {
+export function isStorageEvidenceStale(iso: string | undefined, now?: number): boolean {
+  const nowMs = now === undefined ? Date.now() : now;
   if (!iso) return true;
-  const t = Date.parse(iso);
+  const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return true;
   const ageDays = (nowMs - t) / (1000 * 60 * 60 * 24);
   return ageDays > STORAGE_EVIDENCE_STALENESS_DAYS;

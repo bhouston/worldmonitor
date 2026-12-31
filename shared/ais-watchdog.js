@@ -312,10 +312,8 @@ export function createAisReconnectPolicy(options = {}) {
  * thrashing the single connection AISStream allows per key: `staleMs` is when we
  * TELL the operator, `recycleAfterMs` is when we actually hard-abort.
  *
- * @param {object} detail
- * @param {number} detail.silentForMs Silence measured on a MONOTONIC clock.
- * @param {number} detail.staleMs
- * @param {number} detail.recycleAfterMs
+  * `silentForMs` is Silence measured on a MONOTONIC clock.
+ * @param {{ silentForMs: number, staleMs: number, recycleAfterMs: number }} detail
  * @returns {'live'|'stale'|'recycle'}
  */
 export function aisSilenceVerdict({ silentForMs, staleMs, recycleAfterMs }) {

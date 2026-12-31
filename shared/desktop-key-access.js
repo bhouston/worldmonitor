@@ -78,7 +78,8 @@ export const DESKTOP_KEY_CLIENT_ERROR =
  * self-hosted relay (`selfHostRelayUserAgent()`), all in
  * `src-tauri/sidecar/local-api-server.mjs`.
  */
-const DESKTOP_KEY_CLIENT_PREFIXES = ['WorldMonitor-Desktop/', 'WorldMonitor-SelfHost/'];
+const DESKTOP_CLIENT_PREFIX = 'WorldMonitor-Desktop/';
+const SELF_HOST_CLIENT_PREFIX = 'WorldMonitor-SelfHost/';
 
 /**
  * True when a desktop-key request may proceed given the caller's User-Agent.
@@ -94,5 +95,6 @@ const DESKTOP_KEY_CLIENT_PREFIXES = ['WorldMonitor-Desktop/', 'WorldMonitor-Self
  */
 export function admitsDesktopKeyClient(userAgent, mode) {
   if (mode !== 'enforce') return true;
-  return typeof userAgent === 'string' && DESKTOP_KEY_CLIENT_PREFIXES.some((prefix) => userAgent.startsWith(prefix));
+  return typeof userAgent === 'string'
+    && (userAgent.startsWith(DESKTOP_CLIENT_PREFIX) || userAgent.startsWith(SELF_HOST_CLIENT_PREFIX));
 }

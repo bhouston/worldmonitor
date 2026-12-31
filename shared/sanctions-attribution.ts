@@ -1,4 +1,4 @@
-export const SANCTIONS_AUTHORITIES = ['US', 'EU', 'UK', 'UN', 'CA'] as const;
+export const SANCTIONS_AUTHORITIES = Object.freeze(['US', 'EU', 'UK', 'UN', 'CA'] as const);
 export type SanctionsAuthority = typeof SANCTIONS_AUTHORITIES[number];
 
 const SOURCE_AUTH: Record<string, SanctionsAuthority> = {
@@ -35,7 +35,7 @@ interface FlagRegistryCounts {
 }
 
 // Snapshots written before aircraft registries were counted carry no aircraft fields.
-export function normalizeFlagRegistries(rows: FlagRegistryCounts[] | undefined) {
+export function normalizeFlagRegistries(rows: FlagRegistryCounts[] | undefined): Required<FlagRegistryCounts>[] {
   return (rows ?? []).map(row => ({
     countryCode: row.countryCode,
     countryName: row.countryName,

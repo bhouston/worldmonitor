@@ -5,7 +5,7 @@
  * always supplied by trusted server context, never by a request field.
  */
 
-export const COMPANY_MONITORING_LIMITS = {
+export const COMPANY_MONITORING_LIMITS = Object.freeze({
   maxCompaniesPerAccount: 500,
   maxRequestBytes: 256 * 1024,
   maxImportBatchBytes: 256 * 1024,
@@ -32,7 +32,7 @@ export const COMPANY_MONITORING_LIMITS = {
   maxCursorBytes: 2_048,
   maxCursorTtlMs: 24 * 60 * 60 * 1000,
   maxCursorClockSkewMs: 60 * 1000,
-} as const;
+} as const);
 
 export const COMPANY_MONITORING_CURSOR_VERSION = 1 as const;
 export const COMPANY_MONITORING_IMPORT_VERSION = 'cm-import-v1' as const;
@@ -581,7 +581,7 @@ export interface CompanyMonitoringCursorExpectedBindings {
 }
 
 function assertRfc3339(value: unknown, field: string): asserts value is string {
-  if (typeof value !== 'string' || !RFC3339.test(value) || Number.isNaN(Date.parse(value))) {
+  if (typeof value !== 'string' || !RFC3339.test(value) || Number.isNaN(new Date(value).getTime())) {
     throw new Error(`${field} must be RFC3339 UTC`);
   }
 }

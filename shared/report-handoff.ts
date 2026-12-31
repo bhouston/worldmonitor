@@ -36,9 +36,11 @@ export interface ReportHandoff {
 }
 
 export function reportHandoffFromScope(scope: TabScope): ReportHandoff {
+  const countries = scope.countries.slice(0, REPORT_MAX_COUNTRIES);
+  const omitted = scope.countries.slice(REPORT_MAX_COUNTRIES);
   return {
-    countries: scope.countries.slice(0, REPORT_MAX_COUNTRIES),
-    omitted: scope.countries.slice(REPORT_MAX_COUNTRIES),
+    countries,
+    omitted,
     dateFrom: scope.start ?? null,
     dateTo: scope.end ?? null,
   };

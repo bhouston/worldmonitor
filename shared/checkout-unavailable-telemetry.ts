@@ -10,7 +10,7 @@
 
 export const CHECKOUT_UNAVAILABLE_EVENT = 'checkout-unavailable' as const;
 
-export const CHECKOUT_UNAVAILABLE_REASONS = [
+export const CHECKOUT_UNAVAILABLE_REASONS = Object.freeze([
   'network_error',
   'timeout',
   'edge_403',
@@ -20,14 +20,13 @@ export const CHECKOUT_UNAVAILABLE_REASONS = [
   'unparsable_body',
   'missing_checkout_url',
   'desktop_handoff_failed',
-] as const;
+] as const);
 
 export type CheckoutUnavailableReason = (typeof CHECKOUT_UNAVAILABLE_REASONS)[number];
 
-const REASON_SET: ReadonlySet<string> = new Set(CHECKOUT_UNAVAILABLE_REASONS);
 
 export function isCheckoutUnavailableReason(value: unknown): value is CheckoutUnavailableReason {
-  return typeof value === 'string' && REASON_SET.has(value);
+  return typeof value === 'string' && (CHECKOUT_UNAVAILABLE_REASONS as readonly string[]).includes(value);
 }
 
 /**
@@ -86,7 +85,7 @@ export function isAuthUnavailableAction(value: unknown): value is AuthUnavailabl
  * UAs keeps both Sentry and the daily auth-unavailable readout free of unactionable
  * environmental noise while a real Clerk CDN outage still alarms via every other browser.
  */
-export const CN_INAPP_BROWSER_UA_RE = /MicroMessenger|Weibo|QQBrowser|UCBrowser|baiduboxapp/i;
+export const CN_INAPP_BROWSER_UA_RE = Object.freeze(/MicroMessenger|Weibo|QQBrowser|UCBrowser|baiduboxapp/i);
 
 export function isChineseInAppBrowserUserAgent(userAgent?: string | null): boolean {
   const ua = typeof userAgent === 'string'
@@ -97,20 +96,19 @@ export function isChineseInAppBrowserUserAgent(userAgent?: string | null): boole
   return ua.length > 0 && CN_INAPP_BROWSER_UA_RE.test(ua);
 }
 
-export const AUTH_UNAVAILABLE_REASONS = [
+export const AUTH_UNAVAILABLE_REASONS = Object.freeze([
   'clerk_load_failed',
   'clerk_load_timeout',
   'auth_open_failed',
   'site_data_blocked',
   'desktop_sign_in_failed',
-] as const;
+] as const);
 
 export type AuthUnavailableReason = (typeof AUTH_UNAVAILABLE_REASONS)[number];
 
-const AUTH_REASON_SET: ReadonlySet<string> = new Set(AUTH_UNAVAILABLE_REASONS);
 
 export function isAuthUnavailableReason(value: unknown): value is AuthUnavailableReason {
-  return typeof value === 'string' && AUTH_REASON_SET.has(value);
+  return typeof value === 'string' && (AUTH_UNAVAILABLE_REASONS as readonly string[]).includes(value);
 }
 
 /**

@@ -16,8 +16,8 @@
 
 import {
   extractEntityContexts,
-  type EntityIndex,
 } from './entity-extraction-core.js';
+import type { EntityIndex } from './entity-extraction-core.d.ts';
 import type { EntityType } from './entity-registry.js';
 
 // ============================================================================

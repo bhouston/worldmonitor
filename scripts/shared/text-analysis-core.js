@@ -2,7 +2,7 @@
  * Pure text-analysis primitives shared by the client analysis pipeline and
  * server-side MCP NLP tools (issue #5697). Moved verbatim from
  * src/utils/analysis-constants.ts, which re-exports from here — that file
- * cannot be imported server-side because it also pulls in @/services/i18n.
+ * cannot be imported server-side because it also pulls in src/services/i18n.
  *
  * Dependency-free ESM (shared/story-identity.js pattern). Types in
  * text-analysis-core.d.ts.

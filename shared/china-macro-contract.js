@@ -141,7 +141,7 @@ export function chinaMacroObservationDateMs(value) {
   const month = /^(\d{4})-(\d{2})$/.exec(value);
   const parsed = month
     ? Date.UTC(Number(month[1]), Number(month[2]), 0, 23, 59, 59)
-    : Date.parse(`${value}${/^\d{4}-\d{2}-\d{2}$/.test(value) ? 'T23:59:59Z' : ''}`);
+    : new Date(`${value}${/^\d{4}-\d{2}-\d{2}$/.test(value) ? 'T23:59:59Z' : ''}`).getTime();
   return Number.isFinite(parsed) ? parsed : null;
 }
 

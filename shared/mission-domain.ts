@@ -1,6 +1,6 @@
 export const MISSION_PRESET_STORAGE_KEY = 'worldmonitor-mission-preset-v1';
 
-export const MISSION_PRESET_IDS = [
+export const MISSION_PRESET_IDS = Object.freeze([
   'crisis-desk',
   'supply-chain-risk',
   'energy-security',
@@ -11,14 +11,13 @@ export const MISSION_PRESET_IDS = [
   'nq-day-trader',
   'country-watcher',
   'protective-travel',
-] as const;
+] as const);
 
 export type MissionPresetId = (typeof MISSION_PRESET_IDS)[number];
 
-const MISSION_PRESET_ID_SET = new Set<string>(MISSION_PRESET_IDS);
 
 export function parseMissionPresetId(value: unknown): MissionPresetId | null {
-  return typeof value === 'string' && MISSION_PRESET_ID_SET.has(value)
+  return typeof value === 'string' && (MISSION_PRESET_IDS as readonly string[]).includes(value)
     ? value as MissionPresetId
     : null;
 }

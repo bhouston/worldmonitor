@@ -59,8 +59,8 @@ export const attemptWebCountryDownload: CountryTextDownload = async (artifact, s
   return { state: 'attempted' };
 };
 
-export function countryDownloadMessage(result: CountryDownloadResult): string {
-  switch (result.state) {
+export function countryDownloadMessage(outcome: CountryDownloadResult): string {
+  switch (outcome.state) {
     case 'attempted': return 'Download attempted. Check your browser downloads.';
     case 'unsupported': return 'This host does not support file downloads.';
     case 'unconfirmed': return 'The download request is unconfirmed. Check your downloads before trying again.';

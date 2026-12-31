@@ -198,7 +198,7 @@ export function dedupeStrings<T extends string>(values: readonly T[]): T[] {
  * alerts on. "keep": the stored value stays. The save still carries a boolean
  * `enabled`, which a server without this field stores as sent.
  */
-export const RULE_ENABLED_INTENTS = ['keep', 'connect'] as const;
+export const RULE_ENABLED_INTENTS = Object.freeze(['keep', 'connect'] as const);
 export type RuleEnabledIntent = (typeof RULE_ENABLED_INTENTS)[number];
 
 export function isRuleEnabledIntent(value: unknown): value is RuleEnabledIntent {

@@ -18,12 +18,12 @@ import { haversineKm } from './geo-distance';
 export type { Hotspot, EscalationTrend } from './geo-data';
 export { haversineKm } from './geo-distance';
 
-export const COMPONENT_WEIGHTS = {
+export const COMPONENT_WEIGHTS = Object.freeze({
   news: 0.35,
   cii: 0.25,
   geo: 0.25,
   military: 0.15,
-};
+});
 
 export const SIGNAL_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 export const HISTORY_WINDOW_MS = 24 * 60 * 60 * 1000;

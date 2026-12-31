@@ -52,7 +52,9 @@ function clampInt(value, fallback, min, max) {
 
 function tierScore(sourceTier) {
   const tier = clampInt(sourceTier, 4, 1, 4);
-  return CREDIBILITY_TIER_SCORES[tier] ?? CREDIBILITY_TIER_SCORES[4];
+  if (tier === 1) return CREDIBILITY_TIER_SCORES[1];
+  if (tier === 2) return CREDIBILITY_TIER_SCORES[2];
+  return tier === 3 ? CREDIBILITY_TIER_SCORES[3] : CREDIBILITY_TIER_SCORES[4];
 }
 
 function riskScore(propagandaRisk) {
@@ -63,7 +65,7 @@ function riskScore(propagandaRisk) {
 }
 
 function corroborationScore(count) {
-  const finite = Number.isFinite(count) ? Number(count) : 0;
+  const finite = count !== undefined && Number.isFinite(count) ? count : 0;
   const capped = Math.min(Math.max(finite, 0), CREDIBILITY_CORROBORATION_CAP);
   return capped * CREDIBILITY_CORROBORATION_PER_SOURCE;
 }

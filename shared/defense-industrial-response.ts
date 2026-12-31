@@ -93,7 +93,7 @@ function emptyResponse(countryCode: string): DefenseIndustrialResponseValue {
 }
 
 function validTimestamp(value: unknown): string {
-  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) return '';
+  if (typeof value !== 'string' || !Number.isFinite(new Date(value).getTime())) return '';
   return value;
 }
 

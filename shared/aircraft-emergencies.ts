@@ -1,4 +1,4 @@
-export const EMERGENCY_CODES = ['7500', '7600', '7700'] as const;
+export const EMERGENCY_CODES = Object.freeze(['7500', '7600', '7700'] as const);
 export type EmergencyCode = typeof EMERGENCY_CODES[number];
 export const EMERGENCY_CONDITIONS: Record<EmergencyCode, string> = {
   '7500': 'Unlawful interference signal',

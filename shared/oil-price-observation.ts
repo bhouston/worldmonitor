@@ -28,7 +28,8 @@ function nextEiaRelease(priceAt: number): number {
   return eiaReleaseFor(Math.floor(priceAt / DAY_MS) * DAY_MS + 7 * DAY_MS);
 }
 
-export function isStaleOilPrice(priceAt: number | undefined, maxAgeMs: number, now = Date.now()): boolean {
+export function isStaleOilPrice(priceAt: number | undefined, maxAgeMs: number, nowMs?: number): boolean {
+  const now = nowMs === undefined ? Date.now() : nowMs;
   return priceAt == null || !Number.isFinite(priceAt) || priceAt <= 0
     || priceAt > now || now - priceAt > maxAgeMs;
 }

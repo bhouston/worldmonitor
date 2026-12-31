@@ -146,7 +146,7 @@ const validStates = new Set<string>(CHINA_ACTIVITY_COMPARISON_STATES);
 const MILLISECONDS_PER_DAY = 86_400_000;
 
 function instant(value: string): number | null {
-  const parsed = Date.parse(value);
+  const parsed = new Date(value).getTime();
   return Number.isFinite(parsed) ? parsed : null;
 }
 
@@ -190,11 +190,13 @@ function transformedValue(
   definition: Readonly<ChinaActivityProxyDefinition>,
   observation: ChinaActivityProxyObservation,
 ): number | null {
-  if (!finite(observation.value)) return null;
+  const rawValue = observation.value;
+  if (rawValue === null || !finite(rawValue)) return null;
+  const priorValue = observation.priorValue;
   const value = definition.transformation.kind === 'signed_value'
-    ? observation.value
-    : finite(observation.priorValue) && observation.priorValue !== 0
-      ? ((observation.value - observation.priorValue) / Math.abs(observation.priorValue)) * 100
+    ? rawValue
+    : priorValue !== null && finite(priorValue) && priorValue !== 0
+      ? ((rawValue - priorValue) / Math.abs(priorValue)) * 100
       : null;
   if (value === null) return null;
   return definition.transformation.direction === 'inverse' ? -value : value;

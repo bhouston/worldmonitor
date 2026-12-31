@@ -80,7 +80,7 @@ export function scriptClassFor(code) {
 }
 
 /** Languages refused even when allowlisted. Empty since right-to-left layout shipped; keep it to re-gate a language. */
-export const BRIEF_L10N_GATED_LANGS = Object.freeze([]);
+export const BRIEF_L10N_GATED_LANGS = Object.freeze(/** @type {string[]} */ ([]));
 
 /**
  * Languages the daily brief is delivered in now. The Convex deployment's
