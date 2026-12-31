@@ -8,6 +8,9 @@
  *
  * Codes follow ITU-R M.1371 ship-and-cargo type: 70-79 cargo, 80-89 tanker.
  * Everything else (passenger, fishing, tug, naval, unknown) is 'other'.
+ * @param {number} shipType
+ * @ensures bands: implies(shipType === 80 || shipType === 89, result === "tanker") && implies(shipType === 70 || shipType === 79, result === "cargo")
+ * @ensures other: implies(shipType < 70 || shipType >= 90, result === "other")
  */
 export function classifyVesselType(shipType) {
   if (shipType >= 80 && shipType <= 89) return 'tanker';

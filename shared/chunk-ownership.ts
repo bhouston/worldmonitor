@@ -39,6 +39,7 @@ export const CHUNK_VENDOR = 0;
 /**
  * True when `moduleIds` contains a module we wrote. Rollup helper/virtual ids
  * start with `\0` and belong to no one, so they never make a chunk first-party.
+ * @ensures empty: implies(moduleIds.length === 0, !result)
  */
 export function chunkHasFirstPartyModule(moduleIds: readonly string[]): boolean {
   return moduleIds.some((id) => !id.startsWith('\0') && !id.includes('node_modules'));
@@ -49,6 +50,8 @@ export function chunkHasFirstPartyModule(moduleIds: readonly string[]): boolean 
  * minified line, so inserting at the front would shift every column on it and
  * invalidate the sourcemap Sentry symbolicates with. Appending shifts nothing
  * ahead of it.
+ * @ensures statement: result.startsWith("\n;") && result.endsWith(";")
+ * @ensures value: implies(firstParty, result.endsWith("=1;")) && implies(!firstParty, result.endsWith("=0;"))
  */
 export function buildChunkOwnershipSnippet(basename: string, firstParty: boolean): string {
   const g = CHUNK_OWNERSHIP_GLOBAL;
@@ -60,6 +63,8 @@ export function buildChunkOwnershipSnippet(basename: string, firstParty: boolean
  * Splice the registration into a chunk body, keeping `//# sourceMappingURL=`
  * last — the browser only honours that comment at the end of the file, and
  * Sentry symbolication depends on it resolving.
+ * @ensures longer: result.length > code.length
+ * @ensures noMap: implies(!code.includes("\n//# sourceMappingURL="), result.startsWith(code))
  */
 export function appendChunkOwnership(code: string, basename: string, firstParty: boolean): string {
   const snippet = buildChunkOwnershipSnippet(basename, firstParty);

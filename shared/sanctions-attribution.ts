@@ -20,6 +20,10 @@ export function authoritiesForSourceLists(sourceLists?: readonly string[]): Sanc
   return SANCTIONS_AUTHORITIES.filter((a) => found.has(a));
 }
 
+/**
+ * @ensures none: implies(raw === null || raw === undefined || raw === "", result === null)
+ * @ensures notNamed: implies(raw === "other", result === null)
+ */
 export function normalizeSanctionsAuthority(raw: string | undefined | null): SanctionsAuthority | null {
   const u = String(raw ?? '').trim().toUpperCase();
   return (SANCTIONS_AUTHORITIES as readonly string[]).includes(u) ? (u as SanctionsAuthority) : null;
@@ -35,6 +39,7 @@ interface FlagRegistryCounts {
 }
 
 // Snapshots written before aircraft registries were counted carry no aircraft fields.
+/** @ensures sameNumber: result.length === (rows === undefined ? 0 : rows.length) */
 export function normalizeFlagRegistries(rows: FlagRegistryCounts[] | undefined): Required<FlagRegistryCounts>[] {
   return (rows ?? []).map(row => ({
     countryCode: row.countryCode,

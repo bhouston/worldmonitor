@@ -91,9 +91,20 @@ export interface AlertDigest {
   unavailable: string[];
 }
 
+/** @ensures text: result === (typeof v === "string" ? v : "") */
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+/**
+ * @ensures finite: result === null || Number.isFinite(result)
+ * @ensures kept: implies(typeof v === "number" && Number.isFinite(v), result === v)
+ */
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
+/**
+ * @ensures notText: implies(typeof v !== "string", result === fallback)
+ * @ensures ownNames: implies(v === "low" || v === "medium" || v === "high" || v === "critical", result === v)
+ * @ensures anyCase: implies(v === "SEVERE" || v === "Critical", result === "critical")
+ * @ensures unknown: implies(v === "" || v === "other", result === fallback)
+ */
 function normalizeSeverity(v: unknown, fallback: AlertSeverity): AlertSeverity {
   const s = str(v).toLowerCase();
   if (s === 'low' || s === 'medium' || s === 'high' || s === 'critical') return s;

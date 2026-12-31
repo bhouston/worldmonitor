@@ -362,6 +362,10 @@ function assertCurationMatchesCorpus(
   ));
 }
 
+/**
+ * @ensures nothingPublished: !result.publish && result.predictedDirection === null && result.confidence === 0
+ * @ensures sameExample: result.opaqueExampleId === opaqueExampleId && result.discovered === discovered
+ */
 function emptyPrediction(
   opaqueExampleId: string,
   discovered: boolean,

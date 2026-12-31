@@ -6,6 +6,9 @@
  * Anywhere a UTC slice fed a fetch window whose events are rendered in the
  * user's locale, the window silently dropped or padded local days. Use this
  * helper so day-key boundaries match what the user sees.
+ * @requires !Number.isNaN(date.getTime())
+ * @ensures separators: result.includes("-")
+ * @ensures length: result.length >= 7
  */
 export function localYmd(date: Date): string {
   const y = date.getFullYear();
@@ -14,7 +17,11 @@ export function localYmd(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-/** Calendar-day difference relative to the viewer's date. */
+/**
+ * Calendar-day difference relative to the viewer's date.
+ * @requires !Number.isNaN(now.getTime())
+ * @ensures noDate: implies(Number.isNaN(new Date(day).getTime()), Number.isNaN(result))
+ */
 export function localCalendarDaysUntil(day: string, now: Date): number {
   return (new Date(day).getTime() - new Date(localYmd(now)).getTime()) / 86_400_000;
 }

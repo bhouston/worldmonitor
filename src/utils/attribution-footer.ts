@@ -66,6 +66,10 @@ function formatWhen(raw: AttributionFooterInput['updatedAt']): string | null {
   }
 }
 
+/**
+ * @ensures missing: implies(c === undefined, result === null)
+ * @ensures bands: implies(c === 0.8 || c === 1, result === "high") && implies(c === 0.5, result === "medium") && implies(c !== undefined && c < 0.5, result === "low")
+ */
 function confidenceLabel(c: number | undefined): string | null {
   if (c == null) return null;
   if (c >= 0.8) return 'high';

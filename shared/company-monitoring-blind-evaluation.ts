@@ -916,6 +916,11 @@ function assertVersionsMatch(left: BlindCorpus, right: BlindCorpus, prefix: stri
   }
 }
 
+/**
+ * @requires Number.isFinite(minimum) && Number.isFinite(estimated)
+ * @ensures sameNumbers: result.minimum === minimum && result.estimated === estimated
+ * @ensures gap: result.gap >= 0 && implies(estimated >= minimum, result.gap === 0)
+ */
 function forecastDenominator(
   minimum: number,
   estimated: number,
@@ -923,6 +928,12 @@ function forecastDenominator(
   return { minimum, estimated, gap: Math.max(0, minimum - estimated) };
 }
 
+/**
+ * @requires Number.isFinite(gap) && !Number.isNaN(realizedRate)
+ * @ensures noGap: implies(gap <= 0, result === 0)
+ * @ensures noRate: implies(gap > 0 && realizedRate <= 0, result === null)
+ * @ensures aCount: implies(gap > 0 && realizedRate > 0, result !== null)
+ */
 function ceilGrowth(gap: number, realizedRate: number): number | null {
   if (gap <= 0) return 0;
   if (realizedRate <= 0) return null;

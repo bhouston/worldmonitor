@@ -81,6 +81,10 @@ export interface WebhookEntitlementInput {
   } | null;
 }
 
+/**
+ * @ensures whole: implies(typeof value === "number" && Number.isInteger(value) && value >= 0, result)
+ * @ensures other: implies(typeof value !== "number" || value < 0 || value === 1.5, !result)
+ */
 function isValidCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;
 }

@@ -24,7 +24,16 @@ export const FORECAST_ACCURACY_AUDIT_OVERRIDE = null;
 
 const FAMILY_INTERVAL_METHOD = /^family-level /;
 
+/**
+ * @param {unknown} value
+ * @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result)
+ */
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+/**
+ * @param {unknown} value
+ * @ensures numbers: implies(typeof value === "number", result === Number.isFinite(value))
+ * @ensures other: implies(typeof value !== "number", !result)
+ */
 const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
 /**

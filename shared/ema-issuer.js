@@ -32,6 +32,9 @@ const CLAUDE_ISSUER_PATTERN = /^https:\/\/identity\.anthropic\.com\/issuers\/[A-
  * True only for the exact canonical form of a Claude issuer URL: https, host
  * `identity.anthropic.com`, no port, credentials, query, fragment, extra path
  * segment or trailing slash.
+ * @param {unknown} value
+ * @ensures notText: implies(typeof value !== "string" || value === "", !result)
+ * @ensures secure: implies(typeof value === "string" && !value.startsWith("https://"), !result)
  */
 export function isClaudeIssuerUrl(value) {
   return typeof value === 'string' && CLAUDE_ISSUER_PATTERN.test(value);

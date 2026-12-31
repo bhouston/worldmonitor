@@ -22,6 +22,10 @@ export interface TabFocusEntitlement {
  * Convex read path): rows written before the catalog field existed omit it,
  * and `undefined` is fail-closed. `tier >= 1` is the floor no catalog typo
  * can lower, as in `hasEmbedAccess`.
+ * @ensures missing: implies(entitlement === null || entitlement === undefined, !result)
+ * @ensures expired: implies(entitlement !== null && entitlement !== undefined && entitlement.validUntil < now, !result)
+ * @ensures flagNeeded: implies(entitlement !== null && entitlement !== undefined && entitlement.features.tabFocus === undefined, !result)
+ * @ensures tierNeeded: implies(entitlement !== null && entitlement !== undefined && entitlement.features.tier < 1, !result)
  */
 export function hasTabFocus(
   entitlement: TabFocusEntitlement | null | undefined,

@@ -24,10 +24,24 @@ const HEADING_UNAVAILABLE = 511;
 const COURSE_UNAVAILABLE = 360;
 const SPEED_UNAVAILABLE = 102.3;
 
+/**
+ * @param {unknown} value
+ * @param {number | null} fallback
+ * @ensures finite: implies(typeof value === "number" && Number.isFinite(value), result === value)
+ * @ensures other: implies(typeof value !== "number" && (fallback === null || !Number.isNaN(fallback)), result === fallback)
+ */
 const finiteOr = (value, fallback) => (typeof value === 'number' && Number.isFinite(value) ? value : fallback);
+/**
+ * @param {number} value
+ * @ensures positive: result === null || result > 0
+ * @ensures kept: implies(value > 0, result === value)
+ */
 const positiveOrNull = (value) => (Number(value) > 0 ? Number(value) : null);
 
-/** @returns {AisRecord|null} null when the MMSI is unusable. */
+/**
+ * @returns {AisRecord|null} null when the MMSI is unusable.
+ * @param {Record<string, any>} fields
+ */
 export function buildAisRecord(fields) {
   const mmsi = Number(fields.mmsi);
   if (!Number.isInteger(mmsi) || mmsi <= 0) return null;

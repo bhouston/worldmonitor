@@ -198,6 +198,11 @@ function isSmallTollUpdate(text, publisher) {
   return Boolean(count) && isTollFollowUpTail(after.slice(count[0].length), publisher);
 }
 
+/**
+ * @param {unknown} value
+ * @returns {string}
+ * @ensures other: implies(typeof value !== "string" || value === "", result === "")
+ */
 function normalizeCredit(value) {
   return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toLowerCase() : '';
 }

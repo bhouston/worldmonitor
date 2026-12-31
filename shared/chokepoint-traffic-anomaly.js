@@ -41,6 +41,12 @@ export function detectTrafficAnomaly(history, threatLevel) {
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * @param {number} value
+ * @requires value >= 0 && value <= 1000000000
+ * @ensures notNegative: result >= 0
+ * @ensures zero: implies(value === 0, result === 0)
+ */
 function roundOneDecimal(value) {
   return Math.round(value * 10) / 10;
 }

@@ -30,7 +30,11 @@ export function zoneAbbreviation(zone: string, atMs: number): string {
   return name.replace(/^GMT/, 'UTC');
 }
 
-/** `ASIA/DUBAI · UTC+4`, or just `UTC+4` for a sea zone whose IANA sign reads backwards. */
+/**
+ * `ASIA/DUBAI · UTC+4`, or just `UTC+4` for a sea zone whose IANA sign reads backwards.
+ * @ensures sea: implies(tz.zone.startsWith("Etc/"), result === tz.abbr)
+ * @ensures abbreviation: result.endsWith(tz.abbr)
+ */
 export function placeTimeZoneLabel(tz: PlaceTimeZone): string {
   if (tz.zone.startsWith('Etc/')) return tz.abbr;
   return `${tz.zone.replace(/_/g, ' ').toUpperCase()} · ${tz.abbr}`;

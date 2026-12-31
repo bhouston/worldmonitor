@@ -75,6 +75,11 @@ export function tokenizeForMatch(title: string): TokenizedTitle {
   return breaks ? { words, ordered, breaks } : { words, ordered };
 }
 
+/**
+ * @ensures longer: implies(result, word.length >= keyword.length)
+ * @ensures sameWord: implies(word === keyword, !result)
+ * @ensures plural: implies(word === "ports" && keyword === "port", result)
+ */
 function hasSuffix(word: string, keyword: string): boolean {
   if (word.length <= keyword.length) return false;
   if (word.startsWith(keyword)) {
@@ -91,12 +96,20 @@ function hasSuffix(word: string, keyword: string): boolean {
   return false;
 }
 
+/**
+ * @ensures same: implies(token === kwPart, result)
+ * @ensures shortKeyword: implies(kwPart.length < 4, result === (token === kwPart))
+ */
 function wordMatches(token: string, kwPart: string): boolean {
   if (token === kwPart) return true;
   if (kwPart.length >= MIN_SUFFIX_KEYWORD_LEN) return hasSuffix(token, kwPart);
   return false;
 }
 
+/**
+ * @ensures same: implies(words.has(keyword), result)
+ * @ensures shortKeyword: implies(keyword.length < 4, result === words.has(keyword))
+ */
 function matchSingleWord(words: Set<string>, keyword: string): boolean {
   if (words.has(keyword)) return true;
   if (keyword.length < MIN_SUFFIX_KEYWORD_LEN) return false;
@@ -125,6 +138,7 @@ export function matchKeyword(tokens: TokenizedTitle, keyword: string): boolean {
   return matchPreparedKeyword(tokens, prepareKeyword(keyword));
 }
 
+/** @ensures empty: implies(words.length === 0, !result) */
 export function matchPreparedKeyword(tokens: TokenizedTitle, { words, phrase: parts }: PreparedKeyword): boolean {
   if (words.length === 0) return false;
   if (words.length === 1) return matchSingleWord(tokens.words, words[0]!);

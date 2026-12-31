@@ -145,15 +145,21 @@ const validDirections = new Set<string>(CHINA_ACTIVITY_DIRECTIONS);
 const validStates = new Set<string>(CHINA_ACTIVITY_COMPARISON_STATES);
 const MILLISECONDS_PER_DAY = 86_400_000;
 
+/** @ensures finite: result === null || Number.isFinite(result) */
 function instant(value: string): number | null {
   const parsed = new Date(value).getTime();
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+/**
+ * @ensures numbers: implies(typeof value === "number", result === Number.isFinite(value))
+ * @ensures other: implies(typeof value !== "number", !result)
+ */
 function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
+/** @ensures missing: implies(value === null || value === undefined || value === "" || typeof value === "number", !result) */
 function hasProvenance(value: unknown): boolean {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -186,6 +192,7 @@ function selectOfficial(
     })[0] ?? null;
 }
 
+/** @ensures missing: implies(observation.value === null, result === null) */
 function transformedValue(
   definition: Readonly<ChinaActivityProxyDefinition>,
   observation: ChinaActivityProxyObservation,
@@ -202,12 +209,22 @@ function transformedValue(
   return definition.transformation.direction === 'inverse' ? -value : value;
 }
 
+/**
+ * @ensures up: implies(value >= 0.001, result === "strengthening")
+ * @ensures down: implies(value <= -0.001, result === "weakening")
+ * @ensures zero: implies(value === 0, result === "unchanged")
+ */
 function directionFromValue(value: number): ChinaActivityDirection {
   if (value > 1e-9) return 'strengthening';
   if (value < -1e-9) return 'weakening';
   return 'unchanged';
 }
 
+/**
+ * @ensures excluded: !result.included && result.exclusionReason === reason && result.direction === null && result.transformedValue === null
+ * @ensures sameSeries: result.seriesId === definition.id && result.family === definition.family
+ * @ensures noObservation: implies(observation === null, result.observationId === null && result.rawValue === null)
+ */
 function excludedContribution(
   definition: Readonly<ChinaActivityProxyDefinition>,
   reason: string,
@@ -307,6 +324,7 @@ function contributionFor(
   };
 }
 
+/** @ensures empty: (result === null) === (values.length === 0) */
 function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((left, right) => left - right);
@@ -568,18 +586,29 @@ export function backtestChinaActivityNowcast(
   };
 }
 
+/** @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+/** @ensures kinds: result === (value === null || typeof value === "string") */
 function isStringOrNull(value: unknown): value is string | null {
   return value === null || typeof value === 'string';
 }
 
+/**
+ * @ensures missing: implies(value === null, result)
+ * @ensures numbers: implies(typeof value === "number", result === Number.isFinite(value))
+ * @ensures other: implies(typeof value === "string" || value === undefined, !result)
+ */
 function isFiniteOrNull(value: unknown): value is number | null {
   return value === null || finite(value);
 }
 
+/**
+ * @ensures missing: implies(value === null, result)
+ * @ensures other: implies(value !== null && typeof value !== "string", !result)
+ */
 function isInstantOrNull(value: unknown): value is string | null {
   return value === null || (typeof value === 'string' && instant(value) !== null);
 }
@@ -674,6 +703,10 @@ function equalSensitivity(
     });
 }
 
+/**
+ * @ensures official: implies(response.official !== null, !result)
+ * @ensures nothingAtAll: implies(response.official === null && response.contributions.length === 0, result)
+ */
 export function isChinaActivityNowcastUpstreamUnavailable(
   response: ChinaActivityNowcastResponse,
 ): boolean {

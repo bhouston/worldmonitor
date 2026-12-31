@@ -315,6 +315,10 @@ export function createAisReconnectPolicy(options = {}) {
   * `silentForMs` is Silence measured on a MONOTONIC clock.
  * @param {{ silentForMs: number, staleMs: number, recycleAfterMs: number }} detail
  * @returns {'live'|'stale'|'recycle'}
+ * @requires silentForMs >= 0 && staleMs >= 0 && recycleAfterMs >= 0
+ * @ensures recycle: (result === "recycle") === (recycleAfterMs > 0 && silentForMs >= recycleAfterMs)
+ * @ensures stale: implies(result === "stale", staleMs > 0 && silentForMs >= staleMs)
+ * @ensures live: implies(result === "live" && staleMs > 0, silentForMs < staleMs)
  */
 export function aisSilenceVerdict({ silentForMs, staleMs, recycleAfterMs }) {
   const silent = Math.max(0, Number(silentForMs) || 0);

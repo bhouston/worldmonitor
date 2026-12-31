@@ -302,6 +302,11 @@ export const PUBLIC_WEATHER_BOOTSTRAP_KEY = 'weatherAlerts';
  */
 export const PUBLIC_UCDP_BOOTSTRAP_KEY = 'ucdpEvents';
 
+/**
+ * @param {string} name
+ * @ensures tiers: result === "fast" || result === "slow" || result === "on-demand"
+ * @ensures fast: implies(name === "earthquakes" || name === "outages", result === "fast")
+ */
 function tierForKey(name) {
   if (FAST_KEY_NAMES.has(name)) return 'fast';
   if (SLOW_KEY_NAMES.has(name)) return 'slow';

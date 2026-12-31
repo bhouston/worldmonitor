@@ -22,6 +22,12 @@ export const ET_PARTS_FMT = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
+/**
+ * @requires Number.isInteger(year) && 1900 <= year && year <= 9999
+ * @requires Number.isInteger(month) && 1 <= month && month <= 12
+ * @requires Number.isInteger(day) && 1 <= day && day <= 31
+ * @ensures weekday: Number.isNaN(result) || (Number.isInteger(result) && 0 <= result && result <= 6)
+ */
 function etDow(year: number, month: number, day: number): number {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay(); // 0=Sun
 }
@@ -30,11 +36,24 @@ function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: numb
   return 1 + ((weekday - etDow(year, month, 1) + 7) % 7) + (n - 1) * 7;
 }
 
+/**
+ * @requires Number.isInteger(year) && 1900 <= year && year <= 9999
+ * @requires Number.isInteger(month) && 1 <= month && month <= 12
+ * @requires Number.isInteger(day) && 1 <= day && day <= 31
+ * @requires Number.isInteger(delta) && -31 <= delta && delta <= 31
+ * @ensures realDate: Number.isNaN(result.month) || Number.isNaN(result.day) || (1 <= result.month && result.month <= 12 && 1 <= result.day && result.day <= 31)
+ */
 function shiftDays(year: number, month: number, day: number, delta: number): { month: number; day: number } {
   const d = new Date(Date.UTC(year, month - 1, day + delta));
   return { month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
+/**
+ * @requires Number.isInteger(year) && 1900 <= year && year <= 9999
+ * @requires Number.isInteger(month) && 1 <= month && month <= 12
+ * @requires Number.isInteger(day) && 1 <= day && day <= 31
+ * @ensures realDate: Number.isNaN(result.month) || Number.isNaN(result.day) || (1 <= result.month && result.month <= 12 && 1 <= result.day && result.day <= 31)
+ */
 function observedHoliday(year: number, month: number, day: number): { month: number; day: number } {
   const w = etDow(year, month, day);
   if (w === 6) return shiftDays(year, month, day, -1); // Sat → Fri

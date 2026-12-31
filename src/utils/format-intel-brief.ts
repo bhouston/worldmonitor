@@ -4,6 +4,10 @@ const FIXED_SECTION_HEADERS = new Set(['SITUATION NOW', 'KEY RISKS', 'OUTLOOK', 
 
 // Whole heading lines only: a claim that merely starts "Outlook for..." or
 // "Key risks include..." stays body text.
+/**
+ * @ensures fixed: implies(line === "OUTLOOK" || line === "KEY RISKS", result)
+ * @ensures prose: implies(line === "", !result)
+ */
 function isSectionHeader(line: string): boolean {
   const heading = line.replace(/:$/, '').trim();
   if (FIXED_SECTION_HEADERS.has(heading.toUpperCase())) return true;
@@ -45,6 +49,10 @@ function applyBriefEmphasis(escaped: string): string {
   return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*\*/g, '');
 }
 
+/**
+ * @ensures label: implies(item.label !== undefined && item.label !== "", result.startsWith(item.label))
+ * @ensures id: implies(item.label === undefined, result.startsWith(item.id))
+ */
 function describeEvidence(item: IntelBriefEvidence): string {
   const asOf = item.asOf ? ` (as of ${item.asOf.slice(0, 10)})` : '';
   return `${item.label || item.id}: ${item.value ?? ''}${asOf}`;

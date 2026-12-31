@@ -27,6 +27,9 @@ export interface BrowserCatalogFeed {
 /**
  * Whether the `language` digest carries this source in its placements: the
  * server's isServerFeedReachableForLanguage, read from the browser catalog.
+ * @ensures everyDigest: implies(feed.digestLang === undefined, result)
+ * @ensures ownLanguage: implies(feed.digestLang === language, result)
+ * @ensures otherLanguage: implies(feed.digestLang === "fa" && language === "en", !result)
  */
 export function digestCarriesFeed(feed: Pick<BrowserCatalogFeed, 'digestLang'>, language: string): boolean {
   return feed.digestLang === undefined || feed.digestLang === language;

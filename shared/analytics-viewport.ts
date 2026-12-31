@@ -1,5 +1,9 @@
 export type ViewportBand = 'phone' | 'stacked' | 'narrow-split' | 'wide';
 
+/**
+ * @ensures bands: implies(value === "phone" || value === "wide", result)
+ * @ensures notText: implies(typeof value !== "string" || value === "", !result)
+ */
 export function isViewportBand(value: unknown): value is ViewportBand {
   return value === 'phone' || value === 'stacked' || value === 'narrow-split' || value === 'wide';
 }

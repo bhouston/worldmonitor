@@ -29,6 +29,10 @@ export const PRIME_RETRY_MAX_MS = 5 * 60_000;
  * failure yields the base delay. Non-positive or non-finite input is treated as
  * a single failure rather than throwing — a corrupt counter must not translate
  * into an unbounded retry loop, which is the bug this exists to prevent.
+ * @ensures ceiling: result <= 300000
+ * @ensures corrupt: implies(!Number.isFinite(failures) || failures < 1, result === 30000)
+ * @ensures first: implies(failures === 1, result === 30000)
+ * @ensures doubled: implies(failures === 2, result === 60000)
  */
 export function nextPrimeRetryDelayMs(failures: number): number {
   if (!Number.isFinite(failures) || failures < 1) return PRIME_RETRY_BASE_MS;

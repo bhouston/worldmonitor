@@ -4,6 +4,7 @@
 import type { CommodityQuoteCurrency } from '@/types';
 import { getLocale } from '@/utils/ui-locale';
 
+/** @ensures exact: result === (typeof value === "number" && Number.isFinite(value)) */
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
@@ -70,7 +71,12 @@ export function formatPrice(price: number | null | undefined): string {
   })}`;
 }
 
-/** "$188.6B", "-$1.2B"; amounts under $0.1B keep two places so -0.04 is not "$-0.0B". */
+/**
+ * "$188.6B", "-$1.2B"; amounts under $0.1B keep two places so -0.04 is not "$-0.0B".
+ * @ensures sign: result.startsWith("$") || result.startsWith("-$")
+ * @ensures unit: result.endsWith("B")
+ * @ensures positiveHasNoSign: implies(billions >= 0, result.startsWith("$"))
+ */
 export function formatUsdBillions(billions: number): string {
   const digits = Math.abs(billions) < 0.1 ? 2 : 1;
   const magnitude = Math.abs(billions).toFixed(digits);
@@ -78,17 +84,33 @@ export function formatUsdBillions(billions: number): string {
   return `${sign}$${magnitude}B`;
 }
 
+/**
+ * @ensures missing: implies(change === null || change === undefined || Number.isNaN(change), result === "--")
+ * @ensures up: implies(change !== null && change !== undefined && Number.isFinite(change) && change >= 0, result.startsWith("+"))
+ * @ensures percent: implies(change !== null && change !== undefined && Number.isFinite(change), result.endsWith("%"))
+ */
 export function formatChange(change: number | null | undefined): string {
   if (!isFiniteNumber(change)) return '--';
   const sign = change >= 0 ? '+' : '';
   return `${sign}${change.toFixed(2)}%`;
 }
 
+/**
+ * @ensures missing: implies(change === null || change === undefined || Number.isNaN(change), result === "")
+ * @ensures up: implies(change !== null && change !== undefined && Number.isFinite(change) && change >= 0, result === "up")
+ * @ensures down: implies(change !== null && change !== undefined && Number.isFinite(change) && change < 0, result === "down")
+ */
 export function getChangeClass(change: number | null | undefined): string {
   if (!isFiniteNumber(change)) return '';
   return change >= 0 ? 'up' : 'down';
 }
 
+/**
+ * @ensures missing: implies(change === null || change === undefined || Number.isNaN(change), result === "")
+ * @ensures strongest: implies(change !== null && change !== undefined && Number.isFinite(change) && change >= 2, result === "up-3")
+ * @ensures symmetric: implies(change !== null && change !== undefined && Number.isFinite(change) && change <= -2, result === "down-3")
+ * @ensures weakest: implies(change !== null && change !== undefined && -1 < change && change < 0, result === "down-1")
+ */
 export function getHeatmapClass(change: number | null | undefined): string {
   if (!isFiniteNumber(change)) return '';
   const abs = Math.abs(change);

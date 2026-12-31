@@ -20,6 +20,11 @@ export interface TerminalChartOptions {
 // Escape text and attributes. An ariaLabel can carry a ticker display string,
 // and a price floor such as "<$0.00000001" must stay inside <text> rather than
 // opening a tag. Kept local to keep this util dependency-free, matching sparkline.ts.
+/**
+ * @ensures noTagOpened: !result.includes("<")
+ * @ensures noTagClosed: !result.includes(">")
+ * @ensures emptyStaysEmpty: implies(value === "", result === "")
+ */
 function escAttr(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -32,6 +37,10 @@ function escAttr(value: string): string {
 // multiple charts on one page don't collide. Deterministic within a page load.
 let uid = 0;
 
+/**
+ * @ensures missing: implies(!Number.isFinite(value), result === "--")
+ * @ensures wholeNumber: implies(value === 0 || value === 42 || value === -7, result === String(value))
+ */
 function defaultFormat(value: number): string {
   if (!Number.isFinite(value)) return '--';
   if (Number.isInteger(value)) return String(value);

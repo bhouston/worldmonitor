@@ -122,7 +122,11 @@ function delimitersPair(inner: string, prev: string, next: string): boolean {
   return true;
 }
 
-/** Append inline Markdown, keeping two code spans from fusing their fences. */
+/**
+ * Append inline Markdown, keeping two code spans from fusing their fences.
+ * @ensures bothKept: result.startsWith(out) && result.endsWith(part)
+ * @ensures fences: implies(out === "`a`" && part === "`b`", result === "`a` `b`")
+ */
 function appendInline(out: string, part: string): string {
   return out.endsWith('`') && part.startsWith('`') ? `${out} ${part}` : out + part;
 }

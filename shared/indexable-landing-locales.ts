@@ -38,6 +38,7 @@ function landing(row: Omit<IndexableLandingLocale, 'canonicalUrl'>): IndexableLa
   });
 }
 
+/** @ensures oneDefault: rows.length >= 1 */
 function assertLandingTable(rows: readonly IndexableLandingLocale[]): void {
   const ids = new Set<string>();
   const hreflangs = new Set<string>();
@@ -195,8 +196,17 @@ export function landingById(id: string): IndexableLandingLocale | undefined {
   return BY_ID.get(id);
 }
 
+/**
+ * @ensures aPrefix: value.startsWith(result)
+ * @ensures noSlash: result.length <= 1 || !result.endsWith("/")
+ * @ensures notEmpty: implies(value.length >= 1, result.length >= 1)
+ */
 function stripTrailingSlashes(value: string): string {
   let end = value.length;
+  /**
+   * @invariant 0 <= end && end <= value.length && Number.isInteger(end) && (end >= 1 || value.length === 0)
+   * @decreases end
+   */
   while (end > 1 && value.charCodeAt(end - 1) === 47) end -= 1;
   return end === value.length ? value : value.slice(0, end);
 }

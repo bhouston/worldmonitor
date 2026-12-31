@@ -46,6 +46,11 @@ const SHA256_K = [
   0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ];
 
+/**
+ * @requires Number.isInteger(bits) && bits >= 1 && bits <= 31
+ * @ensures zero: implies(value === 0, result === 0)
+ * @ensures one: implies(value === 1 && bits === 1, result === -2147483648)
+ */
 function rotr(value: number, bits: number): number {
   return (value >>> bits) | (value << (32 - bits));
 }
@@ -124,6 +129,11 @@ export function sha256AsciiHex(input: string): string {
     .join('');
 }
 
+/**
+ * @requires Number.isInteger(maxLen) && maxLen >= 0 && maxLen <= 1000000
+ * @ensures limit: result.length <= maxLen
+ * @ensures other: implies(typeof value !== "string", result === "")
+ */
 function cleanInlineText(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';
   return value.replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen);
@@ -273,6 +283,11 @@ function formatResetTimestamp(resetsAt: string): string {
   return `Resets ${date.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}.`;
 }
 
+/**
+ * @ensures payment: implies(reason === "payment-failed", result.tone === "alert")
+ * @ensures unknown: implies(reason === "" || reason === "other", result.label === "Access Notice" && result.tone === "neutral")
+ * @ensures hasLabel: result.label.length > 0
+ */
 function eyebrowForReason(reason: string): { label: string; tone: 'warn' | 'alert' | 'neutral' } {
   switch (reason) {
     case 'upgrade-required':

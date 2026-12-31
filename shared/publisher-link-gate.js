@@ -36,6 +36,8 @@
  *
  * @param {unknown} hostname
  * @returns {string} '' when not a usable hostname
+ * @ensures notText: implies(typeof hostname !== "string" || hostname === "" || hostname === "localhost", result === "")
+ * @ensures www: implies(hostname === "www.example.com", result === "example.com")
  */
 export function normalizeLinkHostname(hostname) {
   if (typeof hostname !== 'string') return '';

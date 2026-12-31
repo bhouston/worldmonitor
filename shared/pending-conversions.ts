@@ -7,6 +7,10 @@ export type PendingConversion = {
   data: Record<string, unknown>;
 };
 
+/**
+ * @ensures hosted: implies(event === "checkout-handoff" || event === "checkout-hosted-return", result)
+ * @ensures local: implies(event === "checkout-start" || event === "pro-banner-click", !result)
+ */
 export function isHostedEvent(event: PendingConversion['event']): boolean {
   return event === 'checkout-handoff' || event === 'checkout-hosted-return';
 }

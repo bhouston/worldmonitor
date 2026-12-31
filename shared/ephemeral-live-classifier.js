@@ -14,6 +14,11 @@ const WATCH_LIVE_PREFIX_RE = /^\s*(?:watch\s+live|watch\s*:\s*live)\b[\s:;\-â€“â
 const WATCH_PREFIX_WITH_LIVE_RE = /^\s*watch\s*:\s*.*\blive\b/i;
 const MAX_CLASSIFIER_TITLE = 1_000;
 
+/**
+ * @param {number} code
+ * @ensures blanks: implies(code === 32 || code === 9 || code === 10 || code === 0x3000, result)
+ * @ensures printable: implies(code > 32 && code < 127, !result)
+ */
 function isClassifierSpace(code) {
   return code === 32 || code === 9 || code === 10 || code === 13 || code === 12 || code === 11
     || code === 0xa0 || code === 0x1680 || code === 0x2028 || code === 0x2029
@@ -21,9 +26,18 @@ function isClassifierSpace(code) {
     || (code >= 0x2000 && code <= 0x200a);
 }
 
+/**
+ * @param {string} text
+ * @ensures bounded: result.length <= 1001
+ * @ensures empty: implies(text === "", result === "")
+ */
 function collapseClassifierTitle(text) {
   let out = '';
   let pending = false;
+  /**
+   * @invariant 0 <= i && i <= text.length && Number.isInteger(i) && out.length < 1000 && out.length <= 2 * i
+   * @decreases text.length - i
+   */
   for (let i = 0; i < text.length; i += 1) {
     if (isClassifierSpace(text.charCodeAt(i))) {
       pending = true;

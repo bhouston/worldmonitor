@@ -31,6 +31,7 @@ const FADING_SILENCE_MS = 24 * HOUR_MS;
 /**
  * @param {unknown} phase
  * @returns {phase is StoryPhase}
+ * @ensures notText: implies(typeof phase !== "string" || phase === "", !result)
  */
 export function isStoryPhase(phase) {
   return typeof phase === 'string' && Object.hasOwn(PHASE_COLOR, phase);
@@ -42,6 +43,9 @@ export function isStoryPhase(phase) {
  * @param {{ mentionCount?: number; firstSeen: number }} track
  * @param {number} [nowMs]
  * @returns {'breaking' | 'developing' | 'sustained'}
+ * @ensures single: implies(track.mentionCount === undefined || track.mentionCount <= 1, result === "breaking")
+ * @ensures many: implies(track.mentionCount !== undefined && track.mentionCount > 5, result === "sustained")
+ * @ensures young: implies(track.mentionCount === 3 && nowMs !== undefined && nowMs - track.firstSeen < 7200000, result === "developing")
  */
 export function deriveCoreStoryPhase(track, nowMs) {
   const now = nowMs === undefined ? Date.now() : nowMs;
@@ -58,6 +62,8 @@ export function deriveCoreStoryPhase(track, nowMs) {
  * @param {{ mentionCount?: number; firstSeen: number; lastSeen: number }} track
  * @param {number} [nowMs]
  * @returns {StoryPhase}
+ * @ensures silent: implies(nowMs !== undefined && nowMs - track.lastSeen > 86400000, result === "fading")
+ * @ensures single: implies(nowMs !== undefined && nowMs === track.lastSeen && track.mentionCount === 1, result === "breaking")
  */
 export function deriveNotificationStoryPhase(track, nowMs) {
   const now = nowMs === undefined ? Date.now() : nowMs;

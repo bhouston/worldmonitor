@@ -92,6 +92,9 @@ const SELF_HOST_CLIENT_PREFIX = 'WorldMonitor-SelfHost/';
  * @param {string | null | undefined} userAgent
  * @param {string | null | undefined} mode
  * @returns {boolean}
+ * @ensures open: implies(mode !== "enforce", result)
+ * @ensures desktop: implies(userAgent === "WorldMonitor-Desktop/1.0" || userAgent === "WorldMonitor-SelfHost/1.0", result)
+ * @ensures missing: implies(mode === "enforce" && (userAgent === null || userAgent === undefined || userAgent === ""), !result)
  */
 export function admitsDesktopKeyClient(userAgent, mode) {
   if (mode !== 'enforce') return true;

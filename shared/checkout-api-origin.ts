@@ -89,6 +89,9 @@ export function resolveProEndpointFallbackUrl(
 /**
  * HTTP statuses that indicate a host-specific edge/WAF/origin failure where
  * failing over to the alternate WorldMonitor host can still succeed.
+ * @ensures success: implies(status < 400, !result)
+ * @ensures clientErrors: implies(status >= 400 && status < 500, result === (status === 403))
+ * @ensures gateway: implies(status === 502 || status === 503 || status === 504, result)
  */
 export function isRetryableProFailoverStatus(status: number): boolean {
   return status === 403

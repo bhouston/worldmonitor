@@ -40,15 +40,21 @@ export function mcpFreeUpgradeUrl(
  * upgrade offer or refused on a free MCP allowance. Must stay unprefixed so
  * Convex account erasure (`convex/accountDeletion/sideEffects.ts`) removes the
  * exact same key.
+ * @ensures key: result.startsWith("mcp:eligible-user:") && result.endsWith(userId)
  */
 export function mcpEligibleUserKey(userId: string): string {
   return `mcp:eligible-user:${userId}`;
 }
 
+/** @ensures known: result === (value === "mcp-paid-funnel" || value === "mcp-upgrade-web") */
 export function isMcpAttributionSource(value: unknown): value is string {
   return value === MCP_ATTRIBUTION_SOURCE || value === MCP_UPGRADE_WEB_ATTRIBUTION_SOURCE;
 }
 
+/**
+ * @ensures known: result === undefined || result === "mcp-paid-funnel" || result === "mcp-upgrade-web"
+ * @ensures trimmed: implies(value === " mcp-upgrade-web ", result === "mcp-upgrade-web")
+ */
 export function normalizeCheckoutAttributionSource(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();

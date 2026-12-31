@@ -410,6 +410,11 @@ function buildPortCountryEdges(graph: DependencyGraph, ports: PortInput[]): void
 }
 
 // Strategic ports affect countries beyond their location
+/**
+ * @ensures strengths: result.every((country) => country.strength > 0 && country.strength <= 1)
+ * @ensures otherPorts: implies(port.id === "other", result.length === 0)
+ * @ensures canalPorts: implies(port.id === "colon" || port.id === "balboa", result.length === 2)
+ */
 function getAffectedCountries(port: PortInput): { code: string; strength: number; reason: string }[] {
   const affected: { code: string; strength: number; reason: string }[] = [];
 
@@ -614,6 +619,10 @@ export function buildDependencyGraph(inputs: CascadeGraphInputs): DependencyGrap
   return graph;
 }
 
+/**
+ * @ensures bands: implies(strength > 0.8, result === "critical") && implies(strength <= 0.2, result === "low")
+ * @ensures middle: implies(strength > 0.5 && strength <= 0.8, result === "high") && implies(strength > 0.2 && strength <= 0.5, result === "medium")
+ */
 function categorizeImpact(strength: number): CascadeImpactLevel {
   if (strength > 0.8) return 'critical';
   if (strength > 0.5) return 'high';
@@ -649,6 +658,11 @@ type BasinBox = { minLat: number; maxLat: number; minLon: number; maxLon: number
 
 /** Red Sea with the Gulfs of Suez and Aqaba, north of Bab el-Mandeb. Djibouti, Aden and Port Said sit outside. */
 const RED_SEA_BASIN: BasinBox = { minLat: 12.7, maxLat: 30.0, minLon: 32.3, maxLon: 43.4 };
+/**
+ * @ensures south: implies(lat <= 30, !result)
+ * @ensures east: implies(lon >= 40, !result)
+ * @ensures north: implies(lat === 31.2 && lon === 32.3, result)
+ */
 const isMediterraneanSide = (lat: number, lon: number) => lat > 30 && lon < 40;
 
 /**
@@ -663,6 +677,10 @@ export const CHOKEPOINT_BASIN_EXITS: Record<string, { basin: BasinBox; outsideSi
   suez: { basin: RED_SEA_BASIN, outsideSide: isMediterraneanSide },
 };
 
+/**
+ * @ensures corners: implies(box.minLat <= box.maxLat && box.minLon <= box.maxLon && lat === box.minLat && lon === box.maxLon, result)
+ * @ensures outside: implies(lat < box.minLat || lat > box.maxLat || lon < box.minLon || lon > box.maxLon, !result)
+ */
 const inBox = (box: BasinBox, lat: number, lon: number) =>
   lat >= box.minLat && lat <= box.maxLat && lon >= box.minLon && lon <= box.maxLon;
 
@@ -915,6 +933,7 @@ function propagate(graph: DependencyGraph, sourceId: string, disruptionLevel: nu
   return reached;
 }
 
+/** @ensures noSource: implies(sourceIds.length === 0, !result) */
 function involvesCables(graph: DependencyGraph, sourceIds: string[]): boolean {
   return sourceIds.some(id => graph.nodes.get(id)?.type === 'cable');
 }

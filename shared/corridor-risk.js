@@ -34,6 +34,7 @@ export const CORRIDOR_RISK_NAME_MAP = Object.freeze([
  *
  * @param {number} score
  * @returns {'critical' | 'high' | 'elevated' | 'normal'}
+ * @ensures bands: implies(score >= 70, result === "critical") && implies(score === 69, result === "high") && implies(score >= 30 && score < 50, result === "elevated") && implies(score < 30, result === "normal")
  */
 export function deriveCorridorRiskLevel(score) {
   if (score >= 70) return 'critical';

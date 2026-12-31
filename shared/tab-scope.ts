@@ -95,6 +95,10 @@ export function normalizeScope(raw: unknown): TabScope | null {
   return scope;
 }
 
+/**
+ * @ensures invalid: (result === null) === Number.isNaN(now.getTime())
+ * @ensures aDay: result === null || result.length >= 10
+ */
 function utcDay(now: Date): string | null {
   const t = now.getTime();
   if (!Number.isFinite(t)) return null;
@@ -107,6 +111,9 @@ function utcDay(now: Date): string | null {
 /**
  * Where `now` (as a UTC calendar day) falls in the scope's window. Both ends
  * are inclusive. 'none' when the scope has no dates.
+ * @ensures noDates: implies(scope.start === undefined && scope.end === undefined, result === "none")
+ * @ensures upcoming: implies(result === "upcoming", scope.start !== undefined && scope.start !== "")
+ * @ensures ended: implies(result === "ended", scope.end !== undefined && scope.end !== "")
  */
 export function scopeStatus(scope: TabScope, now: Date): ScopeStatus {
   if (!scope.start && !scope.end) return 'none';
@@ -117,6 +124,11 @@ export function scopeStatus(scope: TabScope, now: Date): ScopeStatus {
   return 'open';
 }
 
+/**
+ * @ensures bothMissing: implies((a === null || a === undefined) && (b === null || b === undefined), result)
+ * @ensures oneMissing: implies((a === null || a === undefined) !== (b === null || b === undefined), !result)
+ * @ensures neighbours: implies(a !== null && a !== undefined && b !== null && b !== undefined && a.neighbours !== b.neighbours, !result)
+ */
 export function scopeEquals(a: TabScope | null | undefined, b: TabScope | null | undefined): boolean {
   if (!a || !b) return !a && !b;
   return a.neighbours === b.neighbours

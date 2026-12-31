@@ -12,6 +12,9 @@ interface SourceMapEnv {
  * Previews serve public maps for readable attribution (#7382), and a local
  * build can opt in with WM_EMIT_SOURCEMAPS=1. A production deploy never does:
  * its maps go to Sentry and nowhere else.
+ * @ensures production: implies(env.VERCEL_ENV === "production", !result)
+ * @ensures preview: implies(env.VERCEL_ENV === "preview", result)
+ * @ensures localBuild: implies(env.VERCEL_ENV === undefined, result === (env.WM_EMIT_SOURCEMAPS === "1"))
  */
 export function shouldEmitPublicSourceMaps(env: SourceMapEnv): boolean {
   if (env.VERCEL_ENV === 'production') return false;
@@ -24,6 +27,8 @@ export function shouldEmitPublicSourceMaps(env: SourceMapEnv): boolean {
  * so gating on the token alone made each local `vite build` emit hidden maps
  * (about 1.6 GB more peak memory on the dashboard build) and upload a bundle
  * under the `worldmonitor@<version>` release.
+ * @ensures onlyVercel: implies(env.VERCEL === undefined, !result)
+ * @ensures token: implies(env.SENTRY_AUTH_TOKEN === undefined || env.SENTRY_AUTH_TOKEN === "", !result)
  */
 export function shouldUploadSourceMapsToSentry(env: SourceMapEnv): boolean {
   return env.VERCEL === '1' && Boolean(env.SENTRY_AUTH_TOKEN);
@@ -33,6 +38,9 @@ export function shouldUploadSourceMapsToSentry(env: SourceMapEnv): boolean {
  * Vite `build.sourcemap` value. Maps built only for the Sentry upload are
  * 'hidden': Sentry matches them by debug ID, so the bundles need no
  * sourceMappingURL comment pointing at a file that is never served.
+ * @ensures production: implies(env.VERCEL_ENV === "production", result !== true)
+ * @ensures preview: implies(env.VERCEL_ENV === "preview", result === true)
+ * @ensures plainLocal: implies(env.VERCEL === undefined && env.VERCEL_ENV === undefined && env.WM_EMIT_SOURCEMAPS === undefined, result === false)
  */
 export function viteSourcemapSetting(env: SourceMapEnv): boolean | 'hidden' {
   if (shouldEmitPublicSourceMaps(env)) return true;

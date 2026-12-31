@@ -61,6 +61,10 @@ const FAREWELL_RE = /\bfarewell (?:match|game)\b|\binternational retirement\b|\b
 // "Nigeria wins appeal to overturn arbitration award".
 const KEEP_RE = /\b(?:kill(?:s|ed|ing)?|dead|dies|died|deaths?|execut(?:es?|ed|ion)|arrest(?:s|ed)?|jail(?:s|ed)?|sentenced|detain(?:s|ed)?|protest(?:s|ers?)?|tear gas|crush|stampede|attack(?:s|ed)?|bomb(?:s|ing|ed)?|shooting|court|appeal|arbitration|sanction(?:s|ed)?|coup|riots?|clash(?:es)?|police|(?:anti-)?government|minister|ban(?:s|ned)?|hunger strik(?:e|er)|match-fixing|corruption|fraud)\b/i;
 
+/**
+ * @param {string} value
+ * @ensures plain: implies(value === "football" || value === "", result === value)
+ */
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

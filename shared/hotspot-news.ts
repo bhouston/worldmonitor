@@ -12,6 +12,10 @@ export interface HotspotKeywords {
   ignorePhrases?: string[];
 }
 
+/**
+ * @ensures empty: implies(needle.length === 0, !result)
+ * @ensures tooLong: implies(needle.length > haystack.length, !result)
+ */
 function containsTokenSequence(haystack: readonly string[], needle: readonly string[]): boolean {
   if (needle.length === 0 || haystack.length < needle.length) return false;
   for (let i = 0; i <= haystack.length - needle.length; i++) {

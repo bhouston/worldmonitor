@@ -55,7 +55,12 @@ export function resolveBriefLanguage(input) {
   return 'en';
 }
 
-/** BCP 47 tag for the HTML lang attribute and Intl: zh → "zh-CN", zh-TW → "zh-TW", others unchanged. */
+/**
+ * BCP 47 tag for the HTML lang attribute and Intl: zh → "zh-CN", zh-TW → "zh-TW", others unchanged.
+ * @param {string} code
+ * @ensures chinese: implies(code === "zh", result === "zh-CN")
+ * @ensures others: implies(code !== "zh", result === code)
+ */
 export function htmlLangFor(code) {
   return code === 'zh' ? 'zh-CN' : code;
 }

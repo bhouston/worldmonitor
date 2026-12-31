@@ -49,18 +49,43 @@ export function createLocalOptInSourceSet(sourceTiers, countryOptIns, publisherF
   return localOptIns;
 }
 
+/**
+ * @param {string | null | undefined} sourceName
+ * @param {number} corroborationCount
+ * @param {ReadonlySet<string> | null | undefined} localOptInSources
+ * @ensures noSources: implies(localOptInSources === null || localOptInSources === undefined, !result)
+ * @ensures corroborated: implies(Number.isFinite(corroborationCount) && corroborationCount >= 2, !result)
+ */
 export function isUncorroboratedLocalOptIn(sourceName, corroborationCount, localOptInSources) {
   if (!localOptInSources || !localOptInSources.has(sourceName ?? '')) return false;
   const count = Number.isFinite(corroborationCount) ? Number(corroborationCount) : 1;
   return count <= 1;
 }
 
+/**
+ * @param {number} rawTier
+ * @param {string | null | undefined} sourceName
+ * @param {number} corroborationCount
+ * @param {ReadonlySet<string> | null | undefined} localOptInSources
+ * @requires !Number.isNaN(rawTier)
+ * @ensures neverMoreImportant: result >= rawTier
+ * @ensures noSources: implies(localOptInSources === null || localOptInSources === undefined, result === rawTier)
+ */
 export function effectiveImportanceTier(rawTier, sourceName, corroborationCount, localOptInSources) {
   return isUncorroboratedLocalOptIn(sourceName, corroborationCount, localOptInSources)
     ? Math.max(rawTier, 3)
     : rawTier;
 }
 
+/**
+ * @param {number} score
+ * @param {string | null | undefined} sourceName
+ * @param {number} corroborationCount
+ * @param {ReadonlySet<string> | null | undefined} localOptInSources
+ * @requires !Number.isNaN(score)
+ * @ensures neverHigher: result <= score
+ * @ensures lowScoresKept: implies(score <= 81, result === score)
+ */
 export function capUncorroboratedLocalOptInScore(score, sourceName, corroborationCount, localOptInSources) {
   return isUncorroboratedLocalOptIn(sourceName, corroborationCount, localOptInSources)
     ? Math.min(score, UNCORROBORATED_OPT_IN_SCORE_CAP)

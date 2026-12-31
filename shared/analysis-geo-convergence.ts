@@ -90,11 +90,22 @@ export interface GeoPlaceDatasets {
   hotspots?: readonly GeoNamedPlace[];
 }
 
+/**
+ * @requires Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+ * @ensures pair: result.includes(",")
+ * @ensures sameCell: implies(lat === 48.2 && lon === 16.4, result === "48,16")
+ */
 export function getCellId(lat: number, lon: number): string {
   return `${Math.floor(lat)},${Math.floor(lon)}`;
 }
 
-/** 25 points per co-occurring domain, plus a volume boost capped at 25. */
+/**
+ * 25 points per co-occurring domain, plus a volume boost capped at 25.
+ * @requires typeCount >= 0 && totalEvents >= 0
+ * @ensures range: result >= 0 && result <= 100
+ * @ensures full: implies(typeCount >= 4, result === 100)
+ * @ensures typesCount: implies(typeCount <= 4, result >= typeCount * 25)
+ */
 export function scoreGeoCell(typeCount: number, totalEvents: number): number {
   const typeScore = typeCount * 25;
   const countBoost = Math.min(25, totalEvents * 2);

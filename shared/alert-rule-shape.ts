@@ -86,6 +86,11 @@ export function isAlertRuleVariant(value: unknown): value is AlertRuleVariant {
   return typeof value === 'string' && (ALERT_RULE_VARIANTS as readonly string[]).includes(value);
 }
 
+/**
+ * @ensures notText: implies(typeof value !== "string", !result)
+ * @ensures bounded: implies(typeof value === "string" && (value.length === 0 || value.length > 64), !result)
+ * @ensures noLineBreak: implies(typeof value === "string" && value.includes("\n"), !result)
+ */
 export function isAlertRuleEventType(value: unknown): value is string {
   return typeof value === 'string'
     && value.length > 0
@@ -201,6 +206,7 @@ export function dedupeStrings<T extends string>(values: readonly T[]): T[] {
 export const RULE_ENABLED_INTENTS = Object.freeze(['keep', 'connect'] as const);
 export type RuleEnabledIntent = (typeof RULE_ENABLED_INTENTS)[number];
 
+/** @ensures exact: result === (value === "keep" || value === "connect") */
 export function isRuleEnabledIntent(value: unknown): value is RuleEnabledIntent {
   return (RULE_ENABLED_INTENTS as readonly unknown[]).includes(value);
 }

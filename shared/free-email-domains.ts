@@ -43,6 +43,8 @@ const OWN_DOMAIN = 'worldmonitor.app';
  * Return the lowercased domain part of an email address, or `null` when
  * malformed (not a string, missing/empty local part, multiple `@`, empty
  * domain, or whitespace in the domain).
+ * @ensures address: implies(email === "a@example.com", result === "example.com")
+ * @ensures notEmpty: result === null || result.length >= 1
  */
 export function extractEmailDomain(email: string): string | null {
   if (typeof email !== 'string') return null;

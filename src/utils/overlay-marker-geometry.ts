@@ -52,6 +52,8 @@ export function overlayMarkerPosition(marker: unknown): LatLng {
  * a full viewport off-screen at zoom 4, which for the marker budget means
  * ranking every proximity-ordered layer against a location the user is not
  * looking at.
+ * @requires Math.abs(width) <= 100000 && Math.abs(height) <= 100000 && Number.isInteger(width) && Number.isInteger(height)
+ * @ensures withoutPan: implies(pan.x === 0 && pan.y === 0, result[0] === width / 2 && result[1] === height / 2)
  */
 export function projectionPointAtScreenCentre(
   width: number,

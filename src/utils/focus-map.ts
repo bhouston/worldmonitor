@@ -93,6 +93,11 @@ export function focusCountryBox(code: string): CountryBox | null {
   };
 }
 
+/**
+ * @requires -1000000 <= lon && lon <= 1000000
+ * @ensures inRange: -180 <= result && result < 180
+ * @ensures goodValueIsKept: implies(lon === 0 || lon === -180 || lon === 90, result === lon)
+ */
 function normalizeLon(lon: number): number {
   return ((lon + 180) % 360 + 360) % 360 - 180;
 }
@@ -110,6 +115,11 @@ function chosenBoxes(codes: readonly string[], lookup: FocusBoxLookup): CountryB
   return boxes.length > 0 ? boxes : null;
 }
 
+/**
+ * @requires -90 <= south && south <= north && north <= 90 && -180 <= west && west <= 180 && west <= east && east <= 540
+ * @ensures inMercator: -85 <= result.south && result.north <= 85
+ * @ensures centre: -180 <= result.center.lon && result.center.lon < 180
+ */
 function fitOf(south: number, north: number, west: number, east: number): FocusFitBounds {
   south = Math.max(-MAX_FIT_LAT, south);
   north = Math.min(MAX_FIT_LAT, north);
@@ -213,7 +223,12 @@ export function focusSingleWorldFitBounds(
  */
 export const GLOBE_MAX_ALTITUDE = 5;
 
-/** Great-circle angle in degrees between two points. */
+/**
+ * Great-circle angle in degrees between two points.
+ * @requires -90 <= a.lat && a.lat <= 90 && -90 <= b.lat && b.lat <= 90
+ * @requires -1000 <= a.lon && a.lon <= 1000 && -1000 <= b.lon && b.lon <= 1000
+ * @ensures notNegative: result >= 0
+ */
 function angleBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const rad = Math.PI / 180;
   const cos = Math.sin(a.lat * rad) * Math.sin(b.lat * rad)

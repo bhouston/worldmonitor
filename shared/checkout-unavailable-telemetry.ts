@@ -25,6 +25,7 @@ export const CHECKOUT_UNAVAILABLE_REASONS = Object.freeze([
 export type CheckoutUnavailableReason = (typeof CHECKOUT_UNAVAILABLE_REASONS)[number];
 
 
+/** @ensures exact: result === (value === "network_error" || value === "timeout" || value === "edge_403" || value === "edge_5xx" || value === "edge_4xx" || value === "no_token" || value === "unparsable_body" || value === "missing_checkout_url" || value === "desktop_handoff_failed") */
 export function isCheckoutUnavailableReason(value: unknown): value is CheckoutUnavailableReason {
   return typeof value === 'string' && (CHECKOUT_UNAVAILABLE_REASONS as readonly string[]).includes(value);
 }
@@ -32,6 +33,9 @@ export function isCheckoutUnavailableReason(value: unknown): value is CheckoutUn
 /**
  * Bucket a non-OK HTTP status from POST /api/create-checkout that resulted in an
  * unrecoverable checkout-unavailable UI error.
+ * @ensures forbidden: implies(status === 403, result === "edge_403")
+ * @ensures server: implies(status >= 500, result === "edge_5xx")
+ * @ensures client: implies(status >= 400 && status < 500 && status !== 403, result === "edge_4xx")
  */
 export function classifyCheckoutUnavailableHttpStatus(status: number): CheckoutUnavailableReason {
   if (status === 403) return 'edge_403';
@@ -75,6 +79,10 @@ export interface AuthUnavailableDomDetail {
   action: AuthUnavailableAction;
 }
 
+/**
+ * @ensures known: implies(value === "open-sign-in" || value === "open-sign-up", result)
+ * @ensures other: implies(typeof value !== "string" || value === "", !result)
+ */
 export function isAuthUnavailableAction(value: unknown): value is AuthUnavailableAction {
   return value === 'open-sign-in' || value === 'open-sign-up';
 }
@@ -87,6 +95,10 @@ export function isAuthUnavailableAction(value: unknown): value is AuthUnavailabl
  */
 export const CN_INAPP_BROWSER_UA_RE = Object.freeze(/MicroMessenger|Weibo|QQBrowser|UCBrowser|baiduboxapp/i);
 
+/**
+ * @ensures known: implies(userAgent === "MicroMessenger/8.0" || userAgent === "Weibo", result)
+ * @ensures other: implies(userAgent === "Mozilla/5.0" || userAgent === "", !result)
+ */
 export function isChineseInAppBrowserUserAgent(userAgent?: string | null): boolean {
   const ua = typeof userAgent === 'string'
     ? userAgent
@@ -107,6 +119,7 @@ export const AUTH_UNAVAILABLE_REASONS = Object.freeze([
 export type AuthUnavailableReason = (typeof AUTH_UNAVAILABLE_REASONS)[number];
 
 
+/** @ensures exact: result === (value === "clerk_load_failed" || value === "clerk_load_timeout" || value === "auth_open_failed" || value === "site_data_blocked" || value === "desktop_sign_in_failed") */
 export function isAuthUnavailableReason(value: unknown): value is AuthUnavailableReason {
   return typeof value === 'string' && (AUTH_UNAVAILABLE_REASONS as readonly string[]).includes(value);
 }

@@ -323,6 +323,7 @@ export function normalizeCompanyImportBatch(inputs: CompanyImportRowInput[]): No
   return normalized;
 }
 
+/** @ensures accepted: Number.isSafeInteger(byteLength) && 0 <= byteLength && byteLength <= 262144 */
 export function assertCompanyMonitoringPayloadSize(byteLength: number): void {
   if (!Number.isSafeInteger(byteLength) || byteLength < 0) throw new Error('request byte length is invalid');
   if (byteLength > COMPANY_MONITORING_LIMITS.maxRequestBytes) {
@@ -330,6 +331,10 @@ export function assertCompanyMonitoringPayloadSize(byteLength: number): void {
   }
 }
 
+/**
+ * @ensures bounded: result.length >= 1 && result.length <= 128
+ * @ensures sameId: context !== null && context !== undefined && result === context.ownerAccountId
+ */
 export function assertCompanyMonitoringAccountContext(
   context: { ownerAccountId?: string } | null | undefined,
 ): string {
@@ -345,6 +350,7 @@ export function assertCompanyMonitoringAccountContext(
 
 export type CompanyMonitoringLogicalIdKind = keyof typeof LOGICAL_ID_PREFIXES;
 
+/** @ensures same: result === value */
 export function assertLogicalId(kind: CompanyMonitoringLogicalIdKind, value: string): string {
   const pattern = new RegExp(`^${LOGICAL_ID_PREFIXES[kind]}${ULID}$`);
   if (typeof value !== 'string' || !pattern.test(value)) throw new Error(`invalid ${kind} logical ID`);
@@ -580,6 +586,7 @@ export interface CompanyMonitoringCursorExpectedBindings {
   nowMs: number;
 }
 
+/** @ensures text: typeof value === "string" && value !== "" */
 function assertRfc3339(value: unknown, field: string): asserts value is string {
   if (typeof value !== 'string' || !RFC3339.test(value) || Number.isNaN(new Date(value).getTime())) {
     throw new Error(`${field} must be RFC3339 UTC`);

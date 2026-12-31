@@ -60,6 +60,8 @@ const STATIC_PATH_PREFIXES = [
  *
  * @param {string} path
  * @param {string} prefix
+ * @ensures bucket: implies(prefix === "/about/", result === (path === "/about" || path.startsWith("/about/")))
+ * @ensures wildcard: implies(prefix === "/section-" && path === "/section-508", result)
  */
 function pathMatchesPrefix(path, prefix) {
   const lower = prefix.toLowerCase();

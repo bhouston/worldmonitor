@@ -143,7 +143,11 @@ function isMember<T extends string>(values: readonly T[], value: string): value 
   return values.includes(value as T);
 }
 
-/** Normalize a value without permitting an arbitrary analytics key. */
+/**
+ * Normalize a value without permitting an arbitrary analytics key.
+ * @ensures notText: implies(typeof value !== "string", result === fallback)
+ * @ensures bounded: result === fallback || (result.length >= 1 && result.length <= 100)
+ */
 export function normalizeContentToken(value: unknown, fallback = UNKNOWN): string {
   if (typeof value !== 'string') return fallback;
   const normalized = value
@@ -170,6 +174,10 @@ function normalizeClosedValue<T extends string>(
   return isMember(values, normalized) ? normalized : UNKNOWN;
 }
 
+/**
+ * @ensures notText: implies(typeof value !== "string" || value === "", result === "unknown")
+ * @ensures bounded: result.length >= 1 && result.length <= 100
+ */
 function normalizeContentCampaign(value: unknown): string {
   if (typeof value !== 'string') return UNKNOWN;
   const normalized = value.trim().toLowerCase();
@@ -294,8 +302,17 @@ export function parseContentAttribution(
   });
 }
 
+/**
+ * @ensures aPrefix: value.startsWith(result)
+ * @ensures noSlash: result.length <= 1 || !result.endsWith("/")
+ * @ensures notEmpty: implies(value.length >= 1, result.length >= 1)
+ */
 function stripTrailingSlashes(value: string): string {
   let end = value.length;
+  /**
+   * @invariant 0 <= end && end <= value.length && Number.isInteger(end) && (end >= 1 || value.length === 0)
+   * @decreases end
+   */
   while (end > 1 && value.charCodeAt(end - 1) === 47) end -= 1;
   return end === value.length ? value : value.slice(0, end);
 }

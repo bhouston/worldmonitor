@@ -76,6 +76,8 @@ export const COUNTRY_CHIP_PICKER_MAX = 50;
  * Normalize one user-entered value to a valid ISO-3166 alpha-2 code, or null
  * if the shape doesn't match. Mirrors the server-side normalizeCountries
  * regex so the UI rejects what the server would silently drop.
+ * @ensures twoLetters: result === null || result.length === 2
+ * @ensures kept: implies(raw === "FR", result === "FR")
  */
 export function normalizeIso2(raw: string): string | null {
   if (typeof raw !== 'string') return null;

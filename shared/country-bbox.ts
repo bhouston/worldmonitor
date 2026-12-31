@@ -7,6 +7,10 @@ export interface CountryBox {
   east: number;
 }
 
+/**
+ * @ensures ranges: implies(result, box.south >= -90 && box.north <= 90 && box.south <= box.north && Math.abs(box.west) <= 180 && Math.abs(box.east) <= 180)
+ * @ensures ordinary: implies(box.south === 40 && box.north === 50 && box.west === 170 && box.east === -170, result)
+ */
 function usableBox(box: CountryBox): boolean {
   return Number.isFinite(box.south) && Number.isFinite(box.west) && Number.isFinite(box.north) && Number.isFinite(box.east)
     && box.south >= -90 && box.north <= 90 && box.south <= box.north

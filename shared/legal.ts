@@ -73,7 +73,10 @@ export const LEGAL_DOCUMENT_DIGESTS: Readonly<Record<string, string>> = {
   'docs/privacy.mdx': '1edba11a579779c554ac3ccf2ffcb8e399e4b41c6f29ad2173ca6b80c8c55172',
 };
 
-/** Where the text behind any recorded version can be read back. */
+/**
+ * Where the text behind any recorded version can be read back.
+ * @ensures path: result.startsWith("https://github.com/") && result.endsWith("/" + docPath)
+ */
 export function legalHistoryUrl(docPath: string): string {
   return `https://github.com/koala73/worldmonitor/commits/main/${docPath}`;
 }
@@ -104,6 +107,8 @@ export const CHECKOUT_CONSENT_TEXT =
  * Absolute variants for surfaces that are not served from the web origin —
  * chiefly the Tauri desktop runtime, where a root-relative `/docs/terms`
  * resolves inside the WebView bundle and 404s.
+ * @ensures path: result.endsWith(path)
+ * @ensures oneSlash: implies(origin === "https://example.com/" && path === "/docs/terms", result === "https://example.com/docs/terms")
  */
 export function absoluteLegalUrl(path: string, origin: string): string {
   return `${origin.replace(/\/+$/, '')}${path}`;

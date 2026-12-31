@@ -17,6 +17,7 @@ export const EMAIL_AMBER = "#f59e0b";
 const LOGO_URL = "https://www.worldmonitor.app/favico/android-chrome-192x192.png";
 const FONT_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
+/** @ensures noSingleQuote: !result.includes("'") */
 export function escapeEmailHtml(value: string): string {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -26,13 +27,21 @@ export function escapeEmailHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** The heading and the muted line under it, at the top of the body. */
+/**
+ * The heading and the muted line under it, at the top of the body.
+ * @ensures aBlock: result.startsWith("<div") && result.endsWith("</div>")
+ * @ensures intro: implies(introHtml !== undefined && introHtml !== "", result.includes(introHtml))
+ */
 export function emailHeading(title: string, introHtml?: string): string {
   return `<div style="font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; line-height: 1.35;">${escapeEmailHtml(title)}</div>
       ${introHtml ? `<div style="font-size: 14px; color: #888; line-height: 1.5; margin-bottom: 20px;">${introHtml}</div>` : `<div style="height: 12px;"></div>`}`;
 }
 
-/** A dark card with a colored left edge and an optional uppercase label. */
+/**
+ * A dark card with a colored left edge and an optional uppercase label.
+ * @ensures aBlock: result.startsWith("<div") && result.endsWith("</div>")
+ * @ensures content: result.includes(html)
+ */
 export function emailCard(html: string, opts: { label?: string; color?: string } = {}): string {
   const label = opts.label
     ? `<div style="font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 8px;">${escapeEmailHtml(opts.label)}</div>\n        `
@@ -42,25 +51,34 @@ export function emailCard(html: string, opts: { label?: string; color?: string }
       </div>`;
 }
 
+/** @ensures aBlock: result.startsWith("<div") && result.endsWith(html + "</div>") */
 export function emailParagraph(html: string): string {
   return `<div style="font-size: 14px; color: #ccc; line-height: 1.6; margin: 0 0 8px;">${html}</div>`;
 }
 
-/** Small muted text, for notes under a button or inside a card. */
+/**
+ * Small muted text, for notes under a button or inside a card.
+ * @ensures aBlock: result.startsWith("<div") && result.endsWith(html + "</div>")
+ */
 export function emailNote(html: string): string {
   return `<div style="font-size: 12px; color: #777; line-height: 1.5; margin: 8px 0 0;">${html}</div>`;
 }
 
+/** @ensures aLink: result.includes("<a href=\"") && result.endsWith("</a></div>") */
 export function emailButton(href: string, label: string, color: string = EMAIL_ACCENT): string {
   const text = color === EMAIL_RED ? "#fff" : "#0a0a0a";
   return `<div style="padding: 16px 0 8px;"><a href="${escapeEmailHtml(href)}" style="display: inline-block; background: ${color}; color: ${text}; padding: 12px 28px; text-decoration: none; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; border-radius: 3px;">${escapeEmailHtml(label)}</a></div>`;
 }
 
-/** One label/value row for emailFacts. The value is already-escaped HTML. */
+/**
+ * One label/value row for emailFacts. The value is already-escaped HTML.
+ * @ensures aRow: result.startsWith("<tr>") && result.endsWith(valueHtml + "</td></tr>")
+ */
 export function emailFactRow(label: string, valueHtml: string): string {
   return `<tr><td style="padding: 6px 12px 6px 0; width: 110px; vertical-align: top; font-size: 10px; color: #666; text-transform: uppercase; letter-spacing: 1.5px;">${escapeEmailHtml(label)}</td><td style="padding: 6px 0; vertical-align: top; font-size: 13px; color: #ccc; line-height: 1.45; word-break: break-word;">${valueHtml}</td></tr>`;
 }
 
+/** @ensures aTable: result.startsWith("<table") && result.endsWith(rowsHtml + "</table>") */
 export function emailFacts(rowsHtml: string): string {
   return `<table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">${rowsHtml}</table>`;
 }
@@ -69,6 +87,8 @@ export function emailFacts(rowsHtml: string): string {
  * The whole document. `kicker` is the small label right of the logo
  * ("Billing", "Team invite", "Ops alert"). `footerNote` is the reason this
  * email was sent, shown under the footer links.
+ * @ensures aDocument: result.startsWith("<!DOCTYPE html>") && result.endsWith("</html>")
+ * @ensures body: result.includes(args.bodyHtml)
  */
 export function emailFrame(args: {
   preheader: string;

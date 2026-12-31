@@ -94,6 +94,8 @@ export const SUPPORTED_ENVELOPE_VERSIONS = new Set([1, 2, 3, 4, 5]);
  * @param {string} userId
  * @param {string} issueSlot
  * @returns {string}
+ * @ensures prefix: result.startsWith("brief:l10n:") && result.endsWith(":" + issueSlot)
+ * @ensures keepsBoth: result.length === "brief:l10n:".length + userId.length + 1 + issueSlot.length
  */
 export function briefLocalizedKey(userId, issueSlot) {
   return `brief:l10n:${userId}:${issueSlot}`;
@@ -106,6 +108,7 @@ export function briefLocalizedKey(userId, issueSlot) {
  *
  * @param {string} userId
  * @returns {string}
+ * @ensures key: result.startsWith("brief:slots:") && result.endsWith(userId)
  */
 export function briefSlotsKey(userId) {
   return `brief:slots:${userId}`;
@@ -118,6 +121,7 @@ export function briefSlotsKey(userId) {
  *
  * @param {string} userId
  * @returns {string}
+ * @ensures key: result.startsWith("brief:erased:") && result.endsWith(userId)
  */
 export function briefErasedKey(userId) {
   return `brief:erased:${userId}`;

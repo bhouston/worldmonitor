@@ -184,6 +184,8 @@ function stripMarkersOnce(text: string): string {
  * variation selectors) from feed text. Run it BEFORE the prompt sanitizer:
  * deleting a character after the sanitizer has checked the text can join
  * `ig\u2060nore previous` into a phrase the sanitizer would have removed.
+ * @ensures notLonger: result.length <= text.length
+ * @ensures noJoiner: !result.includes("\u200b") && !result.includes("\u2060") && !result.includes("\u202e")
  */
 export function stripFormatControls(text: string): string {
   return text.replace(FORMAT_CONTROLS_RE, '');

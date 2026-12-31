@@ -18,6 +18,12 @@ export interface TravelRiskEntitlement {
   validUntil: number;
 }
 
+/**
+ * @ensures missing: implies(entitlement === null || entitlement === undefined, !result)
+ * @ensures expired: implies(entitlement !== null && entitlement !== undefined && entitlement.validUntil < now, !result)
+ * @ensures flagNeeded: implies(entitlement !== null && entitlement !== undefined && entitlement.features.travelRiskAssessment === undefined, !result)
+ * @ensures tierNeeded: implies(entitlement !== null && entitlement !== undefined && entitlement.features.tier < 1, !result)
+ */
 export function hasTravelRiskAssessment(
   entitlement: TravelRiskEntitlement | null | undefined,
   now: number,

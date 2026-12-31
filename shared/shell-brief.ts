@@ -16,7 +16,11 @@ export const SHELL_BRIEF_PAINTED_MARK = 'wm:shell-brief-painted';
 /** Carries the visitor's query past the rewrite that drops it, for the fallback redirect. */
 export const DASHBOARD_SEARCH_HEADER = 'x-wm-dashboard-search';
 
-/** The AI panel title each covered site shows; happy has no World Brief. */
+/**
+ * The AI panel title each covered site shows; happy has no World Brief.
+ * @ensures noBrief: implies(variant === "happy" || variant === "", result === null)
+ * @ensures main: implies(variant === "full" || variant === "tech", result === "AI Insights")
+ */
 export function shellBriefPanelTitle(variant: string): string | null {
   switch (variant) {
     case 'full':
@@ -37,6 +41,10 @@ const FIXED_SECTION_HEADER = /^(?:SITUATION NOW|KEY RISKS|OUTLOOK|WATCH ITEMS)$/
 
 // Same rule as format-intel-brief.ts: "WHAT THIS MEANS FOR X" is a header only
 // in capitals, so a prose sentence that starts with those words is kept.
+/**
+ * @ensures fixed: implies(line === "KEY RISKS" || line === "Key Risks:" || line === "OUTLOOK", result)
+ * @ensures prose: implies(line === "" || line === "What this means for trade", !result)
+ */
 function isSectionHeader(line: string): boolean {
   const heading = line.replace(/:$/, '').trim();
   return FIXED_SECTION_HEADER.test(heading)
@@ -80,6 +88,7 @@ export function shellBriefText(raw: string): string {
  * tests/dom/prepainted-shell-brief.test.mts compares the two. The nonce is the
  * static one the site's CSP allows. It removes itself so the App finds only
  * the skeleton in #app.
+ * @ensures aScript: result.startsWith("<script ") && result.endsWith("</script>")
  */
 export function shellBriefScript(text: string, generatedAtMs: number, panelTitle = 'AI Insights'): string {
   // Escaped so no text can close the script element or end a line in old parsers.

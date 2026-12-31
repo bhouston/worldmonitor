@@ -116,8 +116,17 @@ function collectPieces(node: Node, out: Piece[]): void {
   }
 }
 
+/**
+ * @ensures noBlankLeft: !result.endsWith(" ") && !result.endsWith("\t")
+ * @ensures aPrefix: text.startsWith(result)
+ * @ensures cleanTextIsKept: implies(!text.endsWith(" ") && !text.endsWith("\t"), result === text)
+ */
 function trimTrailingBlanks(text: string): string {
   let end = text.length;
+  /**
+   * @invariant 0 <= end && end <= text.length && Number.isInteger(end) && (end === text.length || text.endsWith(" ") || text.endsWith("\t"))
+   * @decreases end
+   */
   while (end > 0 && (text[end - 1] === ' ' || text[end - 1] === '\t')) end -= 1;
   return text.slice(0, end);
 }

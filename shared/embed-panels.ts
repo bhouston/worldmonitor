@@ -139,6 +139,10 @@ export function isEmbedPanelId(value: string): value is EmbedPanelId {
   return PANEL_DEF_BY_ID.has(value as EmbedPanelId);
 }
 
+/**
+ * @ensures layers: implies(value === "conflicts" || value === "earthquakes" || value === "gulfInvestments", result)
+ * @ensures other: implies(value === "" || value === "map", !result)
+ */
 export function isEmbedLayerId(value: string): value is EmbedLayerId {
   return (EMBED_LAYER_IDS as readonly string[]).includes(value);
 }

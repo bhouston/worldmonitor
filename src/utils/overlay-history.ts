@@ -55,6 +55,10 @@ function markerFromState(state: unknown): OverlayMarker | null {
   return isOverlayId(id) && typeof token === 'string' ? { id, token } : null;
 }
 
+/**
+ * @ensures known: implies(value === "menu" || value === "settings", result)
+ * @ensures other: implies(typeof value !== "string" || value === "", !result)
+ */
 function isOverlayId(value: unknown): value is OverlayId {
   return (OVERLAY_IDS as readonly unknown[]).includes(value);
 }

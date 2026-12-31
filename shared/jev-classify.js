@@ -83,6 +83,13 @@ export const CATEGORY_CRITERIA = {
 // none, so callers keep these titles off Jev until they are measured.
 export const hasNonLatinLetters = (title) => /(?=\p{L})\P{Script=Latin}/u.test(title);
 
+/**
+ * @param {string} title
+ * @param {number} [maxTextChars]
+ * @requires Number.isInteger(maxTextChars) && maxTextChars >= 0 && maxTextChars <= 1000
+ * @ensures bounded: result.length <= maxTextChars
+ * @ensures oneLine: !result.includes("\n") && !result.includes("\r")
+ */
 export function sanitizeHeadline(title, maxTextChars = 200) {
   return String(title).replace(/[\n\r]/g, ' ').slice(0, maxTextChars).trim();
 }

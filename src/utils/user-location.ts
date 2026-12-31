@@ -76,6 +76,10 @@ export function timezoneToRegion(tz: string): MapView | null {
 // 37.1°N (Spain's Águilas is 37.4°N), and Tunisia from 8°E below 37.6°N (Cape
 // Serrat 37.22°N, Ras Ben Sakka 37.35°N, La Galite 37.53°N; Sardinia starts at
 // 38.86°N, and Sicily and Pantelleria lie east of 11.5°E).
+/**
+ * @ensures south: implies(result, lat < 37.6 && lon < 11.5)
+ * @ensures deepSouth: implies(lat < 36 && lon < 11.5, result)
+ */
 function isNorthAfricanCoast(lat: number, lon: number): boolean {
   if (lon < -1.8) return lat < 36.0;
   if (lon < 8.0) return lat < 37.1;
@@ -90,6 +94,10 @@ function isNorthAfricanCoast(lat: number, lon: number): boolean {
 // the Greater Caucasus (Sochi, Vladikavkaz, Grozny and Derbent are Russian;
 // Sukhumi, Tbilisi and Baku are not). The boxes after them are Cyprus and the
 // Greek islands off Turkey's coast.
+/**
+ * @ensures blackSea: implies(lat > 43.4 && lon < 49.5, result)
+ * @ensures deepSouth: implies(lat < 34.5 && lon >= 26.4, !result || lon < 28.3)
+ */
 function isEuropeInMenaBox(lat: number, lon: number): boolean {
   if (lon < 26.3 && lat > 40.6) return true;
   if (lon >= 26.3 && lon < 28.3 && lat > 41.7 + (lon - 26.3) * 0.176) return true;
@@ -113,6 +121,10 @@ function isEuropeInMenaBox(lat: number, lon: number): boolean {
 // 51.6°E (Arabia ends at 12.6°N; Yemen's Socotra lies east of Cape
 // Guardafui), and Sudan and Eritrea west of a line down the Red Sea (Port
 // Sudan and Massawa are west of it; Jeddah, Jizan and Hodeidah east).
+/**
+ * @ensures north: implies(lat >= 22, !result)
+ * @ensures horn: implies(lat < 12.5 && lon < 51.6, result)
+ */
 function isAfricaInMenaBox(lat: number, lon: number): boolean {
   if (lat < 12.5 && lon < 51.6) return true;
   return lat < 22 && lon < 38 + 0.55 * (22 - lat);
@@ -120,11 +132,16 @@ function isAfricaInMenaBox(lat: number, lon: number): boolean {
 
 // Kazakhstan west of 60°E (Atyrau, Oral, Aktobe; Astrakhan and Orenburg are
 // Russian) and Turkmenistan (Ashgabat is north of Iran's Bojnurd and Mashhad).
+/** @ensures box: implies(result && !Number.isNaN(lon) && !Number.isNaN(lat), 49.5 <= lon && lon <= 60 && 37.7 <= lat && lat < 51.5) */
 function isCentralAsiaWestOf60(lat: number, lon: number): boolean {
   if (lon < 49.5 || lon > 60 || lat >= 51.5) return false;
   return lat >= 42 || (lat >= 37.7 && lon >= 52.5);
 }
 
+/**
+ * @ensures notAntarctica: implies(result, lat > -60 && lat < 23)
+ * @ensures australia: implies(-40 <= lat && lat <= -11 && 112 <= lon && lon <= 180, result)
+ */
 function isOceania(lat: number, lon: number): boolean {
   if (lat <= -60) return false;
   if (lat < -10.6 && lon > 110) return true; // Australia, New Zealand
@@ -133,6 +150,10 @@ function isOceania(lat: number, lon: number): boolean {
   return lat >= 0 && lat < 10 && lon < -150; // Line Islands
 }
 
+/**
+ * @ensures box: implies(result && !Number.isNaN(lon) && !Number.isNaN(lat), lat > -60 && lat < 27.3 && -115 < lon && lon < -30)
+ * @ensures southAmerica: implies(-55 <= lat && lat <= 10 && -82 <= lon && lon <= -34, result)
+ */
 function isLatinAmerica(lat: number, lon: number): boolean {
   if (lat <= -60 || lon >= -30 || lon <= -115) return false;
   // Central America: Mexico reaches 14.5°N only at the Suchiate (92.2°W), and
@@ -150,6 +171,10 @@ function isLatinAmerica(lat: number, lon: number): boolean {
   return lat > 20.9 && lat < 27.3 && lon > -79.35 && lon < -72.7;
 }
 
+/**
+ * @ensures farSouth: implies(lat <= -60 && lon >= -180 && lon <= 180, result === "global")
+ * @ensures capitals: implies(lat === 52.5 && lon === 13.4, result === "eu") && implies(lat === 35.7 && lon === 139.7, result === "asia") && implies(lat === 40.7 && lon === -74, result === "america")
+ */
 export function coordsToRegion(lat: number, lon: number): MapView {
   // Atlantic islands of Portugal and Spain: Azores, Madeira, Canaries.
   if (lat > 36.8 && lat < 39.8 && lon > -31.4 && lon < -24.9) return 'eu';
@@ -311,6 +336,7 @@ const SESSION_KEY_COORDS = 'wm-geo-coords';
 
 // Spoofing extensions can return a fix off the globe (latitude and longitude swapped),
 // and maplibre throws on a latitude outside ±90. NaN fails both comparisons.
+/** @ensures range: result === (-90 <= lat && lat <= 90 && -180 <= lon && lon <= 180) */
 function isOnGlobe(lat: number, lon: number): boolean {
   return Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 }

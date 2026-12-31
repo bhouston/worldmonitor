@@ -21,6 +21,7 @@ function getPanelGrid(element: HTMLElement): HTMLElement | null {
   return (element.closest('.panels-grid') || element.closest('.map-bottom-grid')) as HTMLElement | null;
 }
 
+/** @ensures usableWidth: Number.isFinite(result) */
 function getPanelGridWidth(grid: HTMLElement): number {
   const width = grid.getBoundingClientRect().width;
   return Number.isFinite(width) ? width : 0;
@@ -50,7 +51,10 @@ function isAutoFillPanelsGrid(grid: HTMLElement, style: CSSStyleDeclaration): bo
   return isPanelsGrid(grid, style) && getDeclaredPanelGridColumns(style) === null;
 }
 
-/** Columns `repeat(auto-fill, minmax(270px, 1fr))` creates in the grid's content box. */
+/**
+ * Columns `repeat(auto-fill, minmax(270px, 1fr))` creates in the grid's content box.
+ * @ensures atLeastOne: result >= 1 || Number.isNaN(result)
+ */
 function countAutoFillColumns(grid: HTMLElement, style: CSSStyleDeclaration): number {
   const gap = Number.parseFloat(style.columnGap || '0') || 0;
   const padding = (Number.parseFloat(style.paddingLeft || '0') || 0) + (Number.parseFloat(style.paddingRight || '0') || 0);
@@ -122,12 +126,18 @@ export function getMaxColSpan(element: HTMLElement): number {
   return Math.max(1, Math.min(MAX_PANEL_COL_SPAN, getGridColumnCount(element)));
 }
 
-/** The column span a panel renders at without a `col-span-N` class. */
+/**
+ * The column span a panel renders at without a `col-span-N` class.
+ * @ensures span: result === 1 || result === 2
+ */
 export function getDefaultColSpan(element: HTMLElement): number {
   return element.classList.contains('panel-wide') ? 2 : 1;
 }
 
-/** The column span a panel asks for, before clamping to the grid. */
+/**
+ * The column span a panel asks for, before clamping to the grid.
+ * @ensures span: result === 1 || result === 2 || result === 3
+ */
 export function getColSpan(element: HTMLElement): number {
   return getExplicitColSpanClass(element) ?? getDefaultColSpan(element);
 }
@@ -182,7 +192,12 @@ export function observePanelGridColumns(element: HTMLElement): void {
   gridColumnObserver.observe(grid);
 }
 
-/** Clamp `span` into the `[1, maxSpan]` range. */
+/**
+ * Clamp `span` into the `[1, maxSpan]` range.
+ * @requires !Number.isNaN(span) && maxSpan >= 1
+ * @ensures inRange: 1 <= result && result <= maxSpan
+ * @ensures goodValueIsKept: implies(1 <= span && span <= maxSpan, result === span)
+ */
 export function clampColSpan(span: number, maxSpan: number): number {
   return Math.max(1, Math.min(maxSpan, span));
 }
@@ -190,6 +205,7 @@ export function clampColSpan(span: number, maxSpan: number): number {
 /**
  * The explicit `col-span-N` class on `element`, or `undefined` when none is
  * set (i.e. the element renders at its natural/default column span).
+ * @ensures span: result === undefined || result === 1 || result === 2 || result === 3
  */
 export function getExplicitColSpanClass(element: HTMLElement): number | undefined {
   if (element.classList.contains('col-span-3')) return 3;

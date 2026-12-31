@@ -10,6 +10,8 @@ const UMAMI_SCRIPT_TAG_RE = /[ \t]*<script\b[^>]*\bsrc="https:\/\/abacus\.worldm
 /**
  * Same rule as src/services/analytics.ts: only the literal 'false' turns
  * Umami off, so an unset or empty build arg keeps the hosted behaviour.
+ * @ensures unset: implies(env.VITE_ANALYTICS_ENABLED === undefined || env.VITE_ANALYTICS_ENABLED === "", result)
+ * @ensures off: implies(env.VITE_ANALYTICS_ENABLED === "false", !result)
  */
 export function isAnalyticsBuildEnabled(env: AnalyticsEnv): boolean {
   return env.VITE_ANALYTICS_ENABLED !== 'false';

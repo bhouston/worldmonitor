@@ -7,6 +7,10 @@ const RETRY_AFTER_MIN_SEC = 1;
 export const RETRY_AFTER_MAX_SEC = 60;
 const RETRY_AFTER_DEFAULT_SEC = 5;
 
+/**
+ * @ensures temporary: implies(status === 429 || status === 503, result)
+ * @ensures permanent: implies(status < 429 || status === 500, !result)
+ */
 export function isTemporaryCloudPrefsStatus(status: number): boolean {
   return status === 429 || status === 503;
 }

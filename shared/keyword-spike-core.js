@@ -43,10 +43,21 @@ export const MIN_SPIKE_SOURCE_COUNT = 2;
 export const DEFAULT_MIN_SPIKE_COUNT = 5;
 export const DEFAULT_SPIKE_MULTIPLIER = 3;
 
+/**
+ * @param {string} term
+ * @returns {string}
+ * @ensures example: implies(term === " Rate Cut ", result === "rate cut")
+ * @ensures notEmpty: implies(term.trim() === "", result === "")
+ */
 export function toTermKey(term) {
   return term.trim().toLowerCase();
 }
 
+/**
+ * @param {string} term
+ * @returns {string}
+ * @ensures empty: implies(term === "", result === "")
+ */
 export function asDisplayTerm(term) {
   if (/^(cve-\d{4}-\d{4,}|apt\d+|fin\d+)$/i.test(term)) {
     return term.toUpperCase();
@@ -82,6 +93,12 @@ export function extractEntities(text) {
   return entities;
 }
 
+/**
+ * @param {string} title
+ * @returns {string}
+ * @ensures notLonger: result.length <= title.length
+ * @ensures noSeparator: implies(!title.includes(" - "), result === title)
+ */
 export function stripSourceAttribution(title) {
   const idx = title.lastIndexOf(' - ');
   if (idx === -1) return title;

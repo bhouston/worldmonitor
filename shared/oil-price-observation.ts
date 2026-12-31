@@ -28,6 +28,12 @@ function nextEiaRelease(priceAt: number): number {
   return eiaReleaseFor(Math.floor(priceAt / DAY_MS) * DAY_MS + 7 * DAY_MS);
 }
 
+/**
+ * @ensures missing: implies(priceAt === undefined || priceAt <= 0, result)
+ * @ensures future: implies(priceAt !== undefined && nowMs !== undefined && priceAt > nowMs, result)
+ * @ensures fresh: implies(priceAt !== undefined && priceAt === nowMs && priceAt > 0 && Number.isFinite(priceAt) && maxAgeMs >= 0, !result)
+ * @ensures tooOld: implies(priceAt !== undefined && nowMs !== undefined && nowMs - priceAt > maxAgeMs, result)
+ */
 export function isStaleOilPrice(priceAt: number | undefined, maxAgeMs: number, nowMs?: number): boolean {
   const now = nowMs === undefined ? Date.now() : nowMs;
   return priceAt == null || !Number.isFinite(priceAt) || priceAt <= 0
@@ -60,6 +66,10 @@ export function oilTapeMaxAgeMs(priceBasis: string | undefined, now = Date.now()
   return now - cutoff + FUTURES_MAX_AGE_MS;
 }
 
+/**
+ * @ensures energy: implies(symbol === "BZ=F" || symbol === "CL=F" || symbol === "NG=F", result)
+ * @ensures other: implies(symbol === "GC=F" || symbol === "" || symbol === "cl=f", !result)
+ */
 export function isEnergyFuturesTicker(symbol: string): boolean {
   return symbol === 'BZ=F' || symbol === 'CL=F' || symbol === 'NG=F';
 }

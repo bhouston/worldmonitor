@@ -13,6 +13,7 @@ export class CountryDownloadRequestError extends Error {
   constructor(public readonly kind: 'rpc' | 'timeout' | 'closed' | 'size') { super(kind); }
 }
 
+/** @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result) */
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export function hostSupportsCountryDownload(initialized: unknown): boolean {
@@ -59,6 +60,10 @@ export const attemptWebCountryDownload: CountryTextDownload = async (artifact, s
   return { state: 'attempted' };
 };
 
+/**
+ * @ensures message: result.length > 0
+ * @ensures attempted: implies(outcome.state === "attempted", result.startsWith("Download attempted."))
+ */
 export function countryDownloadMessage(outcome: CountryDownloadResult): string {
   switch (outcome.state) {
     case 'attempted': return 'Download attempted. Check your browser downloads.';

@@ -8,6 +8,11 @@ const MERCATOR_TILE = 512;
 const MAX_MERCATOR_LAT = 85.051129;
 const MAX_GLOBE_POV_LAT = 89;
 
+/**
+ * @requires -1000000 <= lon && lon <= 1000000
+ * @ensures inRange: -180 <= result && result < 180
+ * @ensures goodValueIsKept: implies(lon === 0 || lon === -180 || lon === 90, result === lon)
+ */
 const wrapLon = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180;
 
 /** The Web Mercator map centre that draws (lat, lon) `offset` pixels from the container centre at `zoom`. */
@@ -76,6 +81,11 @@ export interface ScreenArea {
   bottom: number;
 }
 
+/**
+ * @requires Math.abs(a.left) <= 1000000 && Math.abs(a.right) <= 1000000 && Math.abs(a.top) <= 1000000 && Math.abs(a.bottom) <= 1000000
+ * @ensures notNegative: result >= 0
+ * @ensures empty: implies(a.right <= a.left && Math.abs(a.bottom - a.top) <= 1000000, result === 0)
+ */
 const areaOf = (a: ScreenArea) => Math.max(0, a.right - a.left) * Math.max(0, a.bottom - a.top);
 
 /** The largest part of `map` that none of `covers` draws over, trimming one side per cover. */

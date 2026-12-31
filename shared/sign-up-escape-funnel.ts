@@ -39,6 +39,10 @@ export interface SignUpEscapeFunnel {
   readonly signedIn: (createdAtMs: number | null) => void;
 }
 
+/**
+ * @ensures known: implies(value === "dashboard" || value === "pro-page", result)
+ * @ensures other: implies(typeof value !== "string" || value === "", !result)
+ */
 function isSurface(value: unknown): value is SignUpEscapeSurface {
   return value === 'dashboard' || value === 'pro-page';
 }

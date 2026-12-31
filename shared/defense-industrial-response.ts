@@ -92,6 +92,10 @@ function emptyResponse(countryCode: string): DefenseIndustrialResponseValue {
   };
 }
 
+/**
+ * @ensures notText: implies(typeof value !== "string" || value === "", result === "")
+ * @ensures kept: result === "" || result === value
+ */
 function validTimestamp(value: unknown): string {
   if (typeof value !== 'string' || !Number.isFinite(new Date(value).getTime())) return '';
   return value;

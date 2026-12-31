@@ -19,6 +19,10 @@ export const LOW_END_DEVICE_MEMORY_GB = 4;
 /** Root class main.css keys the low-end rules on. */
 export const LOW_END_DEVICE_CLASS = 'low-end-device';
 
+/**
+ * @ensures noBrowser: implies(nav === undefined, result === "unknown")
+ * @ensures notANumber: implies(nav !== undefined && typeof nav.deviceMemory !== "number", result === "unknown")
+ */
 export function classifyDeviceTier(nav: { deviceMemory?: unknown } | undefined): DeviceTier {
   const memory = nav?.deviceMemory;
   if (typeof memory !== 'number' || !Number.isFinite(memory) || memory <= 0) return 'unknown';

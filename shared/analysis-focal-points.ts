@@ -341,6 +341,12 @@ export function createFocalPoint(
   };
 }
 
+/**
+ * @requires Number.isInteger(mention.mentionCount) && 0 <= mention.mentionCount && mention.mentionCount <= 1000000
+ * @requires 0 <= mention.avgConfidence && mention.avgConfidence <= 1
+ * @ensures notNegative: result >= 0
+ * @ensures limit: result <= 40
+ */
 export function calculateNewsScore(mention: Pick<EntityMention, 'mentionCount' | 'avgConfidence'>): number {
   const base = Math.min(20, mention.mentionCount * 4);
   const velocity = Math.min(10, (mention.mentionCount / 24) * 2);
@@ -399,6 +405,10 @@ export function calculateCorrelationBonus(
   return bonus;
 }
 
+/**
+ * @ensures critical: (result === "critical") === (score > 70 || signalTypeCount >= 3)
+ * @ensures watch: (result === "watch") === (!(score > 50) && !(signalTypeCount >= 2))
+ */
 export function determineUrgency(score: number, signalTypeCount: number): FocalPointUrgency {
   if (score > 70 || signalTypeCount >= 3) return 'critical';
   if (score > 50 || signalTypeCount >= 2) return 'elevated';

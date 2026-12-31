@@ -35,6 +35,10 @@ export interface ReportHandoff {
   taskLabel?: string | null;
 }
 
+/**
+ * @ensures limit: result.countries.length <= 6
+ * @ensures nothingIsLost: result.countries.length + result.omitted.length === scope.countries.length
+ */
 export function reportHandoffFromScope(scope: TabScope): ReportHandoff {
   const countries = scope.countries.slice(0, REPORT_MAX_COUNTRIES);
   const omitted = scope.countries.slice(REPORT_MAX_COUNTRIES);

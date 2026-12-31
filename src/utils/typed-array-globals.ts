@@ -55,6 +55,10 @@ export type TypedArrayGlobalsReport = Record<string, string | boolean | string[]
   foreignScriptOrigins: string[];
 };
 
+/**
+ * @ensures known: implies(message === "Uint8Array" || message === "BigInt64Array", result)
+ * @ensures other: implies(message === "" || message === "Array", !result)
+ */
 export function isTypedArrayNameMessage(message: string): boolean {
   return (TYPED_ARRAY_NAMES as readonly string[]).includes(message);
 }

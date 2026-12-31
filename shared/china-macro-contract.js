@@ -136,6 +136,11 @@ export function chinaMacroSourceBinding(seriesId, sourceUrl, value) {
   return CHINA_MACRO_SERIES_CONTRACT[seriesId];
 }
 
+/**
+ * @param {unknown} value
+ * @ensures notText: implies(typeof value !== "string" || value === "", result === null)
+ * @ensures finite: result === null || Number.isFinite(result)
+ */
 export function chinaMacroObservationDateMs(value) {
   if (typeof value !== 'string' || !value) return null;
   const month = /^(\d{4})-(\d{2})$/.exec(value);

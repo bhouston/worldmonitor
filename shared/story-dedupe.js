@@ -54,6 +54,11 @@ function storyTerms(title) {
   return terms;
 }
 
+/**
+ * @param {ReadonlySet<string>} a
+ * @param {ReadonlySet<string>} b
+ * @ensures empty: implies(a.size === 0 || b.size === 0, !result)
+ */
 function sharesTerms(a, b) {
   const smaller = Math.min(a.size, b.size);
   if (smaller === 0) return false;

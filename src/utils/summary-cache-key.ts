@@ -70,6 +70,7 @@ export interface SummaryHeadlinePair {
  * Select the exact headline/body window used by summary prompts and cache
  * identity. Headline identity is first-arrival-wins because the prompt also
  * keeps the first body paired with a repeated headline.
+ * @ensures window: result.length <= 5
  */
 export function selectUniqueHeadlinePairs(
   pairs: readonly SummaryHeadlinePair[],
@@ -77,6 +78,7 @@ export function selectUniqueHeadlinePairs(
   const selected: SummaryHeadlinePair[] = [];
   const seen = new Set<string>();
 
+  /** @invariant selected.length <= 4 */
   for (const pair of pairs) {
     if (pair.h.length === 0 || seen.has(pair.h)) continue;
     seen.add(pair.h);

@@ -6,6 +6,10 @@ export type ThemePreference = 'auto' | 'dark' | 'light';
 const STORAGE_KEY = 'worldmonitor-theme';
 const DEFAULT_THEME: Theme = 'dark';
 
+/**
+ * @ensures happy: implies(variant === "happy", result === "#1A2332" || result === "#FAFAF5")
+ * @ensures dark: implies(theme === "dark" && variant === undefined, result === "#0a0f0a")
+ */
 function resolveThemeColor(theme: Theme, variant: string | undefined): string {
   if (theme === 'dark') return variant === 'happy' ? '#1A2332' : '#0a0f0a';
   return variant === 'happy' ? '#FAFAF5' : '#f8f9fa';

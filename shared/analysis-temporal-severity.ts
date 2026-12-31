@@ -14,6 +14,7 @@ export const Z_THRESHOLD_HIGH = 3.0;
 
 export type BaselineSeverity = 'normal' | 'medium' | 'high' | 'critical';
 
+/** @ensures bands: implies(zScore >= 3, result === "critical") && implies(zScore >= 2 && zScore < 3, result === "high") && implies(zScore < 1.5, result === "normal") */
 export function getBaselineSeverity(zScore: number): BaselineSeverity {
   if (zScore >= Z_THRESHOLD_HIGH) return 'critical';
   if (zScore >= Z_THRESHOLD_MEDIUM) return 'high';
@@ -25,6 +26,7 @@ export function getBaselineSeverity(zScore: number): BaselineSeverity {
  * Client anomaly severity: identical thresholds, but server-emitted anomalies
  * are already above the reporting floor, so anything below "high" collapses
  * to "medium" (there is no "normal" band on rendered anomalies).
+ * @ensures bands: implies(zScore >= 3, result === "critical") && implies(zScore >= 2 && zScore < 3, result === "high") && implies(zScore < 2, result === "medium")
  */
 export function getAnomalySeverity(zScore: number): 'medium' | 'high' | 'critical' {
   if (zScore >= Z_THRESHOLD_HIGH) return 'critical';

@@ -16,6 +16,7 @@
  * suffix (`-tech`, `+build.7`), because those qualify a release rather than
  * order it. Returns `null` — never a partially-`NaN` array — when the numeric
  * core is absent or non-numeric, so callers are forced to handle the case.
+ * @ensures empty: implies(version === "" || version === "v", result === null)
  */
 export function parseDesktopVersion(version: string): number[] | null {
   if (typeof version !== 'string') return null;
@@ -38,12 +39,17 @@ export function parseDesktopVersion(version: string): number[] | null {
  *
  * The `null` is the point: a boolean would collapse "you are up to date" and
  * "I have no idea what version that is" into the same silent answer.
+ * @ensures unknown: implies(remote === "" || current === "", result === null)
  */
 export function isNewerDesktopVersion(remote: string, current: string): boolean | null {
   const r = parseDesktopVersion(remote);
   const c = parseDesktopVersion(current);
   if (!r || !c) return null;
 
+  /**
+   * @invariant Number.isInteger(i) && i >= 0
+   * @decreases Math.max(r.length, c.length) - i
+   */
   for (let i = 0; i < Math.max(r.length, c.length); i++) {
     const rv = r[i] ?? 0;
     const cv = c[i] ?? 0;
@@ -62,6 +68,7 @@ export type UpdateDecision = 'update_available' | 'no_update' | 'version_unparsa
  * unreadable version fell into "no_update" and the failure became invisible.
  * Keeping the mapping here means a regression that collapses the third outcome
  * fails a unit test instead of silently stranding every installed client.
+ * @ensures unknown: implies(remote === "" || current === "", result === "version_unparsable")
  */
 export function decideUpdateOutcome(remote: string, current: string): UpdateDecision {
   const newer = isNewerDesktopVersion(remote, current);

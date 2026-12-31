@@ -320,6 +320,7 @@ export function migrateDisabledFeedsV2(
   return { ...data, 'worldmonitor-disabled-feeds': JSON.stringify(cleaned) };
 }
 
+/** @ensures sameNumber: implies(values.length !== expected.size, !result) */
 function hasExactStringSet(values: unknown[], expected: ReadonlySet<string>): boolean {
   if (values.length !== expected.size) return false;
   const actual = new Set<string>();

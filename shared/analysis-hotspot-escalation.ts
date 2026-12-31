@@ -84,27 +84,58 @@ export interface GeoPoint {
   lon: number;
 }
 
+/**
+ * @ensures given: implies(hotspot.escalationScore !== undefined && !Number.isNaN(hotspot.escalationScore), result === hotspot.escalationScore)
+ * @ensures missing: implies(hotspot.escalationScore === undefined, result === 3)
+ */
 export function getStaticBaseline(hotspot: { escalationScore?: number }): number {
   return hotspot.escalationScore ?? 3;
 }
 
+/**
+ * @requires matches >= 0 && velocity >= 0
+ * @ensures range: result >= 0 && result <= 100
+ * @ensures breaking: implies(hasBreaking, result >= 30)
+ * @ensures quiet: implies(matches === 0 && !hasBreaking && velocity === 0, result === 0)
+ */
 export function normalizeNewsActivity(matches: number, hasBreaking: boolean, velocity: number): number {
   return Math.min(100, matches * 15 + (hasBreaking ? 30 : 0) + velocity * 5);
 }
 
+/**
+ * @ensures given: implies(score !== null && !Number.isNaN(score), result === score)
+ * @ensures missing: implies(score === null, result === 30)
+ */
 export function normalizeCII(score: number | null): number {
   return score ?? 30;
 }
 
+/**
+ * @requires alertScore >= 0 && alertTypes >= 0
+ * @ensures range: result >= 0 && result <= 100
+ * @ensures noAlert: implies(alertScore === 0, result === 0)
+ * @ensures atLeastScore: implies(alertScore <= 100, result >= alertScore)
+ */
 export function normalizeGeo(alertScore: number, alertTypes: number): number {
   if (alertScore === 0) return 0;
   return Math.min(100, alertScore + alertTypes * 10);
 }
 
+/**
+ * @requires flights >= 0 && vessels >= 0
+ * @ensures range: result >= 0 && result <= 100
+ * @ensures none: implies(flights === 0 && vessels === 0, result === 0)
+ * @ensures full: implies(flights >= 10, result === 100)
+ */
 export function normalizeMilitary(flights: number, vessels: number): number {
   return Math.min(100, flights * 10 + vessels * 15);
 }
 
+/**
+ * @requires inputs.newsMatches >= 0 && inputs.newsVelocity >= 0 && inputs.geoAlertScore >= 0 && inputs.geoAlertTypes >= 0 && inputs.flightsNearby >= 0 && inputs.vesselsNearby >= 0
+ * @ensures range: result.newsActivity >= 0 && result.newsActivity <= 100 && result.geoConvergence >= 0 && result.geoConvergence <= 100 && result.militaryActivity >= 0 && result.militaryActivity <= 100
+ * @ensures noIndex: implies(inputs.ciiScore === null, result.ciiContribution === 30)
+ */
 export function computeComponents(inputs: EscalationInputs): EscalationComponents {
   return {
     newsActivity: normalizeNewsActivity(inputs.newsMatches, inputs.hasBreaking, inputs.newsVelocity),
@@ -114,6 +145,12 @@ export function computeComponents(inputs: EscalationInputs): EscalationComponent
   };
 }
 
+/**
+ * @requires components.newsActivity >= 0 && components.newsActivity <= 100 && components.ciiContribution >= 0 && components.ciiContribution <= 100 && components.geoConvergence >= 0 && components.geoConvergence <= 100 && components.militaryActivity >= 0 && components.militaryActivity <= 100
+ * @ensures nonNegative: result >= 0
+ * @ensures bounded: result <= 100.000001
+ * @ensures quiet: implies(components.newsActivity === 0 && components.ciiContribution === 0 && components.geoConvergence === 0 && components.militaryActivity === 0, result === 0)
+ */
 export function calculateDynamicRaw(components: EscalationComponents): number {
   return (
     components.newsActivity * COMPONENT_WEIGHTS.news +
@@ -123,14 +160,27 @@ export function calculateDynamicRaw(components: EscalationComponents): number {
   );
 }
 
+/**
+ * @requires raw >= 0 && raw <= 100
+ * @ensures range: result >= 1 && result <= 5
+ * @ensures ends: implies(raw === 0, result === 1) && implies(raw === 100, result === 5)
+ */
 export function rawToScore(raw: number): number {
   return 1 + (raw / 100) * 4;
 }
 
+/**
+ * @requires staticBaseline >= 1 && staticBaseline <= 5 && dynamicScore >= 1 && dynamicScore <= 5
+ * @ensures range: result >= 0.99 && result <= 5.01
+ */
 export function blendScores(staticBaseline: number, dynamicScore: number): number {
   return staticBaseline * 0.3 + dynamicScore * 0.7;
 }
 
+/**
+ * @ensures bounded: result.length <= 48 && result.length <= history.length
+ * @ensures inWindow: result.every((point) => point.timestamp >= now - 24 * 60 * 60 * 1000)
+ */
 export function pruneHistory(history: EscalationHistoryPoint[], now: number): EscalationHistoryPoint[] {
   const cutoff = now - HISTORY_WINDOW_MS;
   const pruned = history.filter(h => h.timestamp >= cutoff);
@@ -140,6 +190,7 @@ export function pruneHistory(history: EscalationHistoryPoint[], now: number): Es
   return pruned;
 }
 
+/** @ensures tooShort: implies(history.length < 3, result === "stable") */
 export function detectTrend(history: EscalationHistoryPoint[]): EscalationTrend {
   if (history.length < 3) return 'stable';
 
@@ -212,6 +263,13 @@ export interface EvaluateSignalOptions {
   now: number;
 }
 
+/**
+ * @ensures cooldown: implies(options.now - options.lastSignalAt < 2 * 60 * 60 * 1000, result === null)
+ * @ensures firstScore: implies(options.oldScore === null, result === null)
+ * @ensures scores: implies(result !== null, result.newScore === options.newScore && result.oldScore === options.oldScore)
+ * @ensures critical: implies(result !== null && result.type === "critical_reached", options.newScore >= 4.5)
+ * @ensures onlyUp: implies(result !== null, result.newScore > result.oldScore)
+ */
 export function evaluateEscalationSignal(options: EvaluateSignalOptions): EscalationSignalReason | null {
   const { oldScore, newScore, lastSignalAt, now } = options;
 
@@ -236,6 +294,7 @@ export function evaluateEscalationSignal(options: EvaluateSignalOptions): Escala
   return null;
 }
 
+/** @ensures tooShort: implies(history.length < 2, result === null) */
 export function computeEscalationChange(
   history: EscalationHistoryPoint[],
   now: number,

@@ -61,7 +61,12 @@ export function extractCableShipName(text: string): string | null {
   return null;
 }
 
-/** True when a notice is recent enough for current activity, allowing five minutes of clock skew. Undated notices are stale. */
+/**
+ * True when a notice is recent enough for current activity, allowing five minutes of clock skew. Undated notices are stale.
+ * @ensures undated: implies(!Number.isFinite(issuedAtMs) || issuedAtMs <= 0, !result)
+ * @ensures now: implies(issuedAtMs === nowMs && issuedAtMs > 0 && Number.isFinite(issuedAtMs) && maxAgeDays >= 0, result)
+ * @ensures skew: implies(nowMs !== undefined && issuedAtMs - nowMs > 300000, !result)
+ */
 export function isFreshNotice(issuedAtMs: number, nowMs?: number, maxAgeDays: number = NGA_CABLE_NOTICE_MAX_AGE_DAYS): boolean {
   const now = nowMs === undefined ? Date.now() : nowMs;
   if (!Number.isFinite(issuedAtMs) || issuedAtMs <= 0) return false;

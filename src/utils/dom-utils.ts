@@ -221,6 +221,9 @@ function appendChildren(
  *
  * Safari delivers compositionend before the confirming keydown, so
  * isComposing is already false there; keyCode 229 still marks it.
+ * @ensures composing: implies(event.isComposing, result)
+ * @ensures safari: implies(event.keyCode === 229, result)
+ * @ensures plainEnter: implies(!event.isComposing && event.keyCode === 13, !result)
  */
 export function isImeEnter(event: KeyboardEvent): boolean {
   return event.isComposing || event.keyCode === 229;

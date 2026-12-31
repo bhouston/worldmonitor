@@ -13,10 +13,23 @@
  */
 export const GEOCODE_CACHE_DECIMALS = 3;
 
+/**
+ * @param {number} lat
+ * @param {number} lon
+ * @requires Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+ * @ensures oneCell: implies(lat === 51.5 && lon === 0.0002, result === "51.500,0.000")
+ * @ensures separator: result.includes(",")
+ */
 export function geocodeCacheCell(lat, lon) {
   return `${Number(lat).toFixed(GEOCODE_CACHE_DECIMALS)},${Number(lon).toFixed(GEOCODE_CACHE_DECIMALS)}`;
 }
 
+/**
+ * @param {number} lat
+ * @param {number} lon
+ * @requires Math.abs(lat) <= 90 && Math.abs(lon) <= 180
+ * @ensures key: result.startsWith("geocode:")
+ */
 export function geocodeCacheKey(lat, lon) {
   return `geocode:${geocodeCacheCell(lat, lon)}`;
 }

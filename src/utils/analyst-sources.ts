@@ -62,11 +62,16 @@ export function parseImageryCredits(raw: unknown): string[] {
 /**
  * How many chips, in order, fit on one line of `available` pixels, leaving room
  * for a "+N" chip of `moreWidth` when any are left over. Every chip when all fit.
+ * @ensures range: Number.isInteger(result) && 0 <= result && result <= widths.length
  */
 export function chipsOnOneLine(widths: readonly number[], available: number, gap: number, moreWidth: number): number {
   const total = widths.reduce((sum, width, i) => sum + width + (i > 0 ? gap : 0), 0);
   if (total <= available) return widths.length;
   let used = 0;
+  /**
+   * @invariant Number.isInteger(i) && 0 <= i && i <= widths.length
+   * @decreases widths.length - i
+   */
   for (let i = 0; i < widths.length; i += 1) {
     const next = used + (i > 0 ? gap : 0) + widths[i]!;
     if (next + gap + moreWidth > available) return i;

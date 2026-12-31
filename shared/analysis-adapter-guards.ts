@@ -28,7 +28,13 @@ export function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** Finite number, accepting a numeric string; anything else is null. */
+/**
+ * Finite number, accepting a numeric string; anything else is null.
+ * @ensures finite: result === null || Number.isFinite(result)
+ * @ensures keepsNumbers: implies(typeof value === "number" && Number.isFinite(value), result === value)
+ * @ensures blank: implies(value === "" || value === "  ", result === null)
+ * @ensures otherTypes: implies(typeof value !== "number" && typeof value !== "string", result === null)
+ */
 export function finiteNumber(value: unknown): number | null {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (typeof value === 'string' && value.trim() !== '') {
@@ -38,7 +44,12 @@ export function finiteNumber(value: unknown): number | null {
   return null;
 }
 
-/** Trimmed string, or '' for anything non-string or whitespace-only. */
+/**
+ * Trimmed string, or '' for anything non-string or whitespace-only.
+ * @ensures otherTypes: implies(typeof value !== "string", result === "")
+ * @ensures trimmed: result === result.trim()
+ * @ensures keepsText: implies(typeof value === "string", result === value.trim())
+ */
 export function nonEmptyString(value: unknown): string {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : '';
 }
@@ -51,6 +62,9 @@ export function nonEmptyString(value: unknown): string {
  * Note the exposure adapters deliberately do NOT apply this: they enrich
  * whatever the caller asks about, and rejecting a point there would silently
  * drop an event rather than decline to place it on a grid.
+ * @ensures inRange: implies(result, lat !== null && lon !== null && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
+ * @ensures nullIsland: implies(lat === 0 && lon === 0, !result)
+ * @ensures equator: implies(lat === 0 && lon !== null && lon >= 1 && lon <= 180, result)
  */
 export function usableCoord(lat: number | null, lon: number | null): lat is number {
   return (

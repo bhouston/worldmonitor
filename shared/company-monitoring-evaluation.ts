@@ -231,6 +231,10 @@ export const RAW_EVIDENCE_KEYS = new Set([
   'userid',
 ]);
 
+/**
+ * @ensures notLonger: result === "" || key !== ""
+ * @ensures noSeparators: !result.includes("-") && !result.includes("_") && !result.includes(" ")
+ */
 export function normalizeKey(key: string): string {
   return key.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -266,6 +270,10 @@ export function asNumber(value: unknown, label: string): number {
   return value as number;
 }
 
+/**
+ * @ensures kept: implies(typeof value === "number" && Number.isFinite(value), result === value)
+ * @ensures other: implies(typeof value !== "number" || !Number.isFinite(value), result === null)
+ */
 export function finiteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }

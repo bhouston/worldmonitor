@@ -131,12 +131,19 @@ export function promoDisplayPrices(
   };
 }
 
-/** "$144" for whole dollars, "$359.99" otherwise. */
+/**
+ * "$144" for whole dollars, "$359.99" otherwise.
+ * @requires Number.isInteger(cents) && cents >= 0 && cents <= 1000000000
+ * @ensures dollars: result.startsWith("$")
+ */
 export function formatUsdCents(cents: number): string {
   return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
 }
 
-/** Always two decimals: "$12.00". For per-month figures next to "$39.99/mo". */
+/**
+ * Always two decimals: "$12.00". For per-month figures next to "$39.99/mo".
+ * @ensures dollars: result.startsWith("$")
+ */
 export function formatUsdCentsExact(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }

@@ -15,6 +15,8 @@ interface SentryBuildMetadata {
  * Match the Edge release and GitHub commit identity. A stable semver release
  * cannot advance past a commit-based resolution when the app version stays
  * unchanged. Keep the app version as a tag for cross-deployment searches.
+ * @ensures preview: implies(environment !== "production", result.release === undefined && result.dist === undefined)
+ * @ensures noCommit: implies(environment === "production" && buildHash === "", result.release === "worldmonitor@" + appVersion && result.initialScope === undefined)
  */
 export function getSentryBuildMetadata(
   appVersion: string,

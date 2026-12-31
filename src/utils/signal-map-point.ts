@@ -4,6 +4,11 @@ export interface SignalMapPoint {
   regionName?: string;
 }
 
+/**
+ * @ensures finite: result === undefined || Number.isFinite(result)
+ * @ensures goodValueIsKept: implies(value === 0 || value === 42 || value === -1.5, result === value)
+ * @ensures blank: implies(value === "" || value === "  ", result === undefined)
+ */
 function finiteNumber(value: unknown): number | undefined {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string' && value.trim() !== '') {

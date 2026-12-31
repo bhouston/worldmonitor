@@ -38,6 +38,7 @@ export function invalidateColorCache(): void {
  * does not, so the fallback keeps the fill colour there. The plain tone
  * tokens (--green, --red, --yellow) have -text variants too. Any other value
  * (a neutral token, a text form already, a series literal) passes through.
+ * @ensures otherColors: implies(color === "" || color === "var(--text-dim)" || color === "#fff", result === color)
  */
 export function semanticText(color: string): string {
   const m = /^var\(--(semantic-[a-z]+|green|red|yellow)\)$/.exec(color);

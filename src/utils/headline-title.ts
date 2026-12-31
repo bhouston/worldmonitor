@@ -1,4 +1,9 @@
 const SUFFIX_SEPARATORS = new Set(['-', '\u2013', '\u2014', '|']);
+/**
+ * @ensures missing: implies(ch === undefined, !result)
+ * @ensures blank: implies(ch === " " || ch === "\t" || ch === "\n", result)
+ * @ensures letter: implies(ch === "a" || ch === "-" || ch === "", !result)
+ */
 const isSpace = (ch: string | undefined): boolean => ch !== undefined && /\s/.test(ch);
 
 /**

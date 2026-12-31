@@ -50,7 +50,10 @@ const AMBIGUOUS_NAMES = new Set([
 // $AAPLE12 and $ABCDEF entirely rather than truncating them).
 const CASHTAG_RE = /(?<![A-Za-z0-9$])\$([A-Z]{1,5})(?![A-Za-z0-9])/g;
 
-/** @param {string} s */
+/**
+ * @param {string} s
+ * @ensures plain: implies(s === "AAPL" || s === "", result === s)
+ */
 function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

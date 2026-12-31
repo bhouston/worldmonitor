@@ -40,10 +40,16 @@ export interface CyberIncidentsSnapshot {
   generatedAt: number;
 }
 
+/** @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+/**
+ * @ensures positive: implies(typeof value === "number" && value <= 0, !result)
+ * @ensures dates: implies(typeof value === "number" && value >= 1 && value <= 8.64e15, result)
+ * @ensures other: implies(typeof value !== "number", !result)
+ */
 function isTimestamp(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 8.64e15;
 }

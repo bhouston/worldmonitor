@@ -4,6 +4,11 @@ export const MAX_OPERATIONAL_DAYS = 90;
 export const MAX_OPERATIONAL_DELIVERIES = 30;
 export const MAX_OPERATIONAL_JSON_BYTES = 65_536;
 const DAY_MS = 86_400_000;
+/**
+ * @requires -1000000 <= value && value <= 1000000
+ * @ensures sameSign: implies(value >= 0, result >= 0) && implies(value <= 0, result <= 0)
+ * @ensures zero: implies(value === 0, result === 0)
+ */
 const round = (value: number) => Math.round(value * 1e6) / 1e6;
 const dateAt = (start: string, offset: number) => new Date(Date.parse(start) + offset * DAY_MS).toISOString().slice(0, 10);
 
@@ -11,6 +16,10 @@ function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected a worksheet object.');
   return value as Record<string, unknown>;
 }
+/**
+ * @ensures inRange: 0 <= result && result <= 1000000
+ * @ensures unchanged: result === value
+ */
 function quantity(value: unknown, label: string): number {
   if (value === '' || value === null || value === undefined) throw new Error(`${label} is required.`);
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1e6 || round(value) !== value) {

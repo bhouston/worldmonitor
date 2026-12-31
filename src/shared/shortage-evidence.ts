@@ -52,6 +52,10 @@ export const SHORTAGE_RECONFIRM_DAYS = 14;
  *   - strong: confidence ≥ 0.85 AND ≥ 1 regulator/operator source AND evidence ≤ 30d
  *   - moderate: confidence ≥ 0.7 AND (regulator OR operator source) AND evidence ≤ 30d
  *   - thin: everything else (including press-only, stale, or low-confidence rows)
+ * @ensures missing: implies(ev === null || ev === undefined, result === "thin")
+ * @ensures strongNeedsConfidence: implies(result === "strong", ev !== null && ev !== undefined && ev.classifierConfidence !== undefined && ev.classifierConfidence >= 0.85)
+ * @ensures moderateNeedsConfidence: implies(result === "moderate", ev !== null && ev !== undefined && ev.classifierConfidence !== undefined && ev.classifierConfidence >= 0.7)
+ * @ensures undatedIsThin: implies(ev !== null && ev !== undefined && ev.lastEvidenceUpdate === undefined, result === "thin")
  */
 export function deriveShortageEvidenceQuality(
   ev: ShortageEvidenceInput | null | undefined,
@@ -71,6 +75,7 @@ export function deriveShortageEvidenceQuality(
   return 'thin';
 }
 
+/** @ensures undated: implies(iso === undefined || iso === "", result) */
 function isOlderThan(iso: string | undefined, days: number, nowMs: number): boolean {
   if (!iso) return true;
   const t = new Date(iso).getTime();
@@ -79,7 +84,10 @@ function isOlderThan(iso: string | undefined, days: number, nowMs: number): bool
   return ageDays > days;
 }
 
-/** Whether a shortage was confirmed within the decay window, so it can be read as current. */
+/**
+ * Whether a shortage was confirmed within the decay window, so it can be read as current.
+ * @ensures undated: implies(lastConfirmed === undefined || lastConfirmed === "", !result)
+ */
 export function isShortageReconfirmed(lastConfirmed: string | undefined, now?: number): boolean {
   const nowMs = now === undefined ? Date.now() : now;
   return !isOlderThan(lastConfirmed, SHORTAGE_RECONFIRM_DAYS, nowMs);
@@ -89,6 +97,7 @@ export function isShortageReconfirmed(lastConfirmed: string | undefined, now?: n
  * The newest `lastConfirmed` across rows: when the registry's claims were
  * last checked. The seeder republishes the hand-curated file daily, so the
  * registry's own `updatedAt` says nothing about how current the rows are.
+ * @ensures oneOfTheRows: result === "" || rows.some((row) => row.lastConfirmed === result)
  */
 export function newestShortageConfirmation(rows: ReadonlyArray<{ lastConfirmed?: string }>): string {
   let newest = '';
@@ -107,6 +116,7 @@ export function newestShortageConfirmation(rows: ReadonlyArray<{ lastConfirmed?:
  * Count regulator/operator (authoritative) vs press/other evidence sources.
  * Used by the panel drawer to show a "n regulator / m press" line so
  * readers can see the source mix at a glance.
+ * @ensures nothing: implies(sources === null || sources === undefined, result.authoritative === 0 && result.press === 0 && result.other === 0)
  */
 export function countEvidenceSources(
   sources: ReadonlyArray<ShortageEvidenceSourceInput> | null | undefined,

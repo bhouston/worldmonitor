@@ -166,6 +166,11 @@ function domainContains(hostname: string, domain: string): boolean {
   return hostname === normalized || hostname.endsWith(`.${normalized}`);
 }
 
+/**
+ * @ensures emptyNeedle: implies(needle === "", !result)
+ * @ensures same: implies(needle !== "" && haystack === needle, result)
+ * @ensures contained: implies(result, haystack.length >= needle.length)
+ */
 function phrasePresent(haystack: string, needle: string): boolean {
   if (!needle) return false;
   return ` ${haystack} `.includes(` ${needle} `);
@@ -300,6 +305,11 @@ function reverseMatches(
     : [];
 }
 
+/**
+ * @ensures firstParty: implies(row.sourceAuthority === "verified_first_party", result[0] === 3)
+ * @ensures syndicated: (result[1] === 0) === (row.independence === "syndicated")
+ * @ensures tieBreak: result[3] === row.evidenceFingerprint
+ */
 function evidenceRank(row: NormalizedCompanyEvidence): [number, number, number, string] {
   const authority = row.sourceAuthority === "verified_first_party"
     ? 3

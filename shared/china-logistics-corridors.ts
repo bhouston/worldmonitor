@@ -247,6 +247,10 @@ export function findCorridorsForSourceSelector(
     .map((item) => item.id);
 }
 
+/**
+ * @requires Math.abs(point.lat) <= 90 && Math.abs(point.lon) <= 360 && Math.abs(a.lat) <= 90 && Math.abs(a.lon) <= 360 && Math.abs(b.lat) <= 90 && Math.abs(b.lon) <= 360
+ * @ensures onePoint: implies(a.lat === b.lat && a.lon === b.lon, result === (point.lat === a.lat && point.lon === a.lon))
+ */
 function pointOnSegment(point: ChinaCorridorPoint, a: ChinaCorridorPoint, b: ChinaCorridorPoint): boolean {
   if (a.lat === b.lat && a.lon === b.lon) {
     return point.lat === a.lat && point.lon === a.lon;

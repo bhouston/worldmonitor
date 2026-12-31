@@ -8,12 +8,27 @@
 // bad record never takes the whole feed down; a confirmed-empty snapshot is
 // still valid.
 
+/**
+ * @param {unknown} value
+ * @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result)
+ */
 function record(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
+/**
+ * @param {unknown} value
+ * @ensures blank: implies(typeof value !== "string" || value === "" || value === "  ", !result)
+ * @ensures word: implies(value === "a", result)
+ */
 function text(value) { return typeof value === 'string' && value.trim().length > 0; }
 function snapshot(value) { return record(value) && !value.error && !value.fallback && value.dataAvailable !== false; }
 function optionalStrings(value, fields) { return fields.every(field => value[field] == null || typeof value[field] === 'string'); }
+/**
+ * @param {unknown} value
+ * @ensures absent: implies(value === null || value === undefined, result)
+ * @ensures numbers: implies(typeof value === "number", result === Number.isFinite(value))
+ * @ensures other: implies(typeof value === "boolean", !result)
+ */
 function finiteOrAbsent(value) {
   return value == null || ((typeof value === 'number' || typeof value === 'string') && Number.isFinite(Number(value)));
 }

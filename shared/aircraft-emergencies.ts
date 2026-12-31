@@ -55,10 +55,17 @@ export interface EmergencyMapMarker {
   lon: number;
 }
 
+/** @ensures exact: result === (value === "7500" || value === "7600" || value === "7700") */
 export function isEmergencySquawk(value: unknown): value is EmergencyCode {
   return typeof value === 'string' && EMERGENCY_CODES.includes(value as EmergencyCode);
 }
 
+/**
+ * @ensures finite: implies(!Number.isFinite(time) || time <= 0, !result)
+ * @ensures now: implies(time === now && now > 0 && Number.isFinite(now) && maxAge >= 0, result)
+ * @ensures tooOld: implies(now - time > maxAge, !result)
+ * @ensures future: implies(time > now + 30000, !result)
+ */
 export function isFresh(time: number, now: number, maxAge: number): boolean {
   return Number.isFinite(time) && time > 0 && time <= now + CLOCK_SKEW_TOLERANCE_MS && now - time <= maxAge;
 }

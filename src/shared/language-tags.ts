@@ -27,11 +27,17 @@ const TRADITIONAL_CHINESE_REGIONS: ReadonlySet<string> = new Set(['tw', 'hk', 'm
  * region if the walk does not stop. Length is what separates the fields — four
  * letters is a script, two letters or three digits is a region — so the walk
  * does not depend on position, and `zh-Hant-TW` and `zh-TW` both parse.
+ * @ensures script: result.script === "" || result.script.length === 4
+ * @ensures region: result.region === "" || result.region.length === 2 || result.region.length === 3
  */
 function parseSubtags(subtags: readonly string[]): { script: string; region: string } {
   let script = '';
   let region = '';
 
+  /**
+   * @invariant script === "" || script.length === 4
+   * @invariant region === "" || region.length === 2 || region.length === 3
+   */
   for (const subtag of subtags) {
     if (subtag.length === 1) break;
     if (!script && subtag.length === 4) script = subtag;
@@ -53,6 +59,7 @@ function parseSubtags(subtags: readonly string[]): { script: string; region: str
  * `_` is folded to `-` first. `zh_TW` is not valid BCP-47 and no browser emits
  * it, but it is the POSIX locale spelling, so it arrives from stored
  * preferences and hand-written config rather than from `navigator.language`.
+ * @ensures supportedOrDefault: result === "en" || result === "zh-TW" || supported.has(result)
  */
 export function resolveLanguageTag(lng: string, supported: ReadonlySet<string>): string {
   const tag = (lng || 'en').toLowerCase().replace(/_/g, '-');

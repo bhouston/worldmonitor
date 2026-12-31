@@ -46,6 +46,10 @@ export const STORAGE_EVIDENCE_STALENESS_DAYS = 14;
 /** Upper bound on per-facility satellite imagery crop half-size in km (100 km square). */
 export const MAX_CROP_HALF_SIZE_KM = 50;
 
+/**
+ * @ensures inRange: result === undefined || (result > 0 && result <= 50)
+ * @ensures goodValueIsKept: implies(value === 0.5 || value === 25 || value === 50, result === value)
+ */
 export function normalizeCropHalfSizeKm(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= MAX_CROP_HALF_SIZE_KM
     ? value
@@ -71,6 +75,11 @@ export function normalizeCropHalfSizeKm(value: unknown): number | undefined {
  *
  * Freshness guard: if lastEvidenceUpdate is older than STORAGE_EVIDENCE_STALENESS_DAYS,
  * a non-"operational" badge drops to "disputed".
+ * @ensures missing: implies(evidence === null || evidence === undefined, result === "disputed")
+ * @ensures needsOffline: implies(result === "offline", evidence !== null && evidence !== undefined && evidence.physicalState === "offline")
+ * @ensures reduced: implies(result === "reduced", evidence !== null && evidence !== undefined && evidence.physicalState === "reduced" && evidence.lastEvidenceUpdate !== undefined)
+ * @ensures operational: (result === "operational") === (evidence !== null && evidence !== undefined && evidence.physicalState === "operational")
+ * @ensures undatedIsNotNegative: implies(evidence !== null && evidence !== undefined && (evidence.lastEvidenceUpdate === undefined || evidence.lastEvidenceUpdate === ""), result === "disputed" || result === "operational")
  */
 export function deriveStoragePublicBadge(
   evidence: StorageEvidenceInput | null | undefined,
@@ -114,6 +123,10 @@ export function deriveStoragePublicBadge(
   return 'disputed';
 }
 
+/**
+ * @ensures fresh: implies(!result, iso !== undefined && !Number.isNaN(new Date(iso).getTime()))
+ * @ensures undated: implies(iso === undefined || iso === "", result)
+ */
 export function isStorageEvidenceStale(iso: string | undefined, now?: number): boolean {
   const nowMs = now === undefined ? Date.now() : now;
   if (!iso) return true;

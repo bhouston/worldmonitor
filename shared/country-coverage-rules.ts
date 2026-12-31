@@ -16,6 +16,10 @@ export const COUNTRY_COVERAGE_TIMELINE_LANES: Partial<Record<EventCategory, Coun
   military: 'military',
 };
 
+/**
+ * @ensures kept: implies(level === "critical" || level === "high" || level === "medium", result === level)
+ * @ensures missing: implies(level === undefined || level === "info", result === "low")
+ */
 export function countryCoverageTimelineSeverity(
   level: ThreatLevel | undefined,
 ): CountryTimelineSeverity {
@@ -68,6 +72,8 @@ export function buildCountryEventQueryTerms(
 /**
  * Google News appends " - Publisher" to every title. Split on the LAST
  * occurrence so a headline that itself contains " - " keeps its own dash.
+ * @ensures noPublisher: implies(!rawTitle.includes(" - "), result.title === rawTitle && result.source === "")
+ * @ensures notLonger: result.title.length + result.source.length <= rawTitle.length
  */
 export function splitGoogleNewsTitle(rawTitle: string): { title: string; source: string } {
   const publisherSeparator = rawTitle.lastIndexOf(' - ');

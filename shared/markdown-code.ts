@@ -38,10 +38,19 @@ function stripQuoteMarkers(line: string): string {
   return at === 0 ? line : line.slice(at);
 }
 
-/** Columns of leading whitespace (a tab counts as four) and the rest of the line. */
+/**
+ * Columns of leading whitespace (a tab counts as four) and the rest of the line.
+ * @ensures suffix: line.endsWith(result[1])
+ * @ensures width: result[0] >= line.length - result[1].length && result[0] <= 4 * (line.length - result[1].length)
+ * @ensures noIndentLeft: !result[1].startsWith(" ") && !result[1].startsWith("\t")
+ */
 function splitIndent(line: string): [number, string] {
   let width = 0;
   let i = 0;
+  /**
+   * @invariant 0 <= i && i <= line.length && Number.isInteger(i) && width >= i && width <= 4 * i
+   * @decreases line.length - i
+   */
   for (; i < line.length; i += 1) {
     if (line[i] === ' ') width += 1;
     else if (line[i] === '\t') width += 4;

@@ -84,6 +84,10 @@ export function isMcpAliasRequest(host: string, pathname: string): boolean {
   return !(MCP_SERVED_ALIAS_HOSTS.has(normalizeMcpHost(host)) && MCP_TRANSPORT_PATHS.has(pathname));
 }
 
+/**
+ * @ensures secure: result.startsWith("https://")
+ * @ensures samePath: implies(pathname === "/mcp", result.endsWith("/mcp"))
+ */
 export function mcpCanonicalLocation(pathname: string): string {
   return pathname === '/api/mcp' || pathname === MCP_NEAR_REDIS_PATH
     ? MCP_CANONICAL_ENDPOINT

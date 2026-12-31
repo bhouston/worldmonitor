@@ -1,9 +1,14 @@
 import type { ListCyberThreatsResponse } from '../src/generated/client/worldmonitor/cyber/v1/service_client';
 
+/** @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result) */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+/**
+ * @ensures dates: implies(typeof value === "number" && value >= -8.64e15 && value <= 8.64e15, result)
+ * @ensures other: implies(typeof value !== "number", !result)
+ */
 function isTimestamp(value: unknown): boolean {
   return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 8.64e15;
 }

@@ -2,6 +2,7 @@ export const PREFERENCE_VARIANTS = Object.freeze(['full', 'tech', 'finance', 'ha
 
 export type PreferenceVariant = (typeof PREFERENCE_VARIANTS)[number];
 
+/** @ensures exact: result === (value === "full" || value === "tech" || value === "finance" || value === "happy" || value === "commodity" || value === "energy") */
 export function isPreferenceVariant(value: unknown): value is PreferenceVariant {
   return typeof value === 'string' && (PREFERENCE_VARIANTS as readonly string[]).includes(value);
 }

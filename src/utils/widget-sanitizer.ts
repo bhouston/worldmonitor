@@ -88,6 +88,10 @@ function createWidgetToken(): string {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * @ensures document: result.startsWith("<!DOCTYPE html>") && result.endsWith("</html>")
+ * @ensures body: result.includes(bodyContent)
+ */
 function buildWidgetDoc(bodyContent: string): string {
   return `<!DOCTYPE html>
 <html>

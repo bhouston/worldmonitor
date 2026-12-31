@@ -29,10 +29,21 @@ export const INSIGHTS_MAX_AGE_MS = 60 * 60 * 1000;
  */
 export const INSIGHTS_MAX_SERVEABLE_AGE_MS = 3 * 60 * 60 * 1000;
 
+/**
+ * @param {unknown} value
+ * @ensures other: implies(value === null || typeof value !== "object" || Array.isArray(value), !result)
+ */
 function isRecord(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
+/**
+ * @param {unknown} value
+ * @param {number} maxLen
+ * @requires Number.isInteger(maxLen) && maxLen >= 1 && maxLen <= 10000
+ * @ensures notText: implies(typeof value !== "string", result === "")
+ * @ensures bounded: result.length <= maxLen + 2
+ */
 function clipText(value, maxLen) {
   const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
   return text.length > maxLen ? `${text.slice(0, maxLen - 1).trim()}...` : text;

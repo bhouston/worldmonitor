@@ -25,6 +25,12 @@ const WEIGHTS: Record<WeightProfile, [number, number, number, number]> = {
   shortTerm: [0.30, 0.25, 0.20, 0.25],
 };
 
+/**
+ * @ensures inRange: 0.1 <= result && result <= 1
+ * @ensures critical: implies(level === "critical", result === 1)
+ * @ensures sameWord: implies(level === "moderate" || level === "medium", result === 0.4)
+ * @ensures missing: implies(level === undefined, result === 0.3)
+ */
 export function normalizeThreatLevel(level: string | undefined): number {
   switch (level?.toLowerCase()) {
     case 'critical':  return 1.0;

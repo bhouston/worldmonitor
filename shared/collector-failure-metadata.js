@@ -101,6 +101,9 @@ export function extractCollectorFailureMetadata(body) {
  *
  * @param {CollectorFailureMetadata} metadata
  * @returns {boolean}
+ * @ensures byCode: implies(metadata.prismaCode === "P2002", result)
+ * @ensures byConstraint: implies(metadata.constraint === "session_data_pkey", result)
+ * @ensures other: implies(metadata.prismaCode === undefined && metadata.constraint === undefined, !result)
  */
 export function isSessionDataConflict(metadata) {
   return metadata.prismaCode === 'P2002' || metadata.constraint === 'session_data_pkey';

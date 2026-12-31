@@ -78,7 +78,12 @@ export interface AcquisitionStorage {
   removeItem(key: string): void;
 }
 
-/** Lowercase kebab token, bounded; the same shape content-attribution uses. */
+/**
+ * Lowercase kebab token, bounded; the same shape content-attribution uses.
+ * @ensures notText: implies(typeof value !== "string", result === undefined)
+ * @ensures bounded: result === undefined || (result.length >= 1 && result.length <= 64)
+ * @ensures noTrailingDash: result === undefined || !result.endsWith("-")
+ */
 function normalizeToken(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const token = value
@@ -98,6 +103,10 @@ function landingFamily(pathname: string): string | undefined {
   return LANDING_PREFIXES.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))?.[1];
 }
 
+/**
+ * @ensures notText: implies(typeof value !== "string", result === undefined)
+ * @ensures direct: implies(value === "direct", result === "direct")
+ */
 function normalizeReferrer(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const host = value.trim().toLowerCase().replace(/^www\./, '');
@@ -223,6 +232,11 @@ export function captureFirstTouchAcquisition(
   return loadFirstTouchAcquisition(storage, visit.now);
 }
 
+/**
+ * @ensures notText: implies(typeof value !== "string", !result)
+ * @ensures ownHosts: implies(value === "worldmonitor.app" || value === "www.worldmonitor.app", result)
+ * @ensures otherHosts: implies(value === "example.com" || value === "notworldmonitor.app" || value === "worldmonitor.app.example.com", !result)
+ */
 function isAcquisitionCookieHost(value: unknown): boolean {
   const hostname = typeof value === 'string' ? value.toLowerCase() : '';
   return hostname === ACQUISITION_COOKIE_DOMAIN || hostname.endsWith(`.${ACQUISITION_COOKIE_DOMAIN}`);

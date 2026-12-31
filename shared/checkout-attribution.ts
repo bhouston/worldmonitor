@@ -64,10 +64,16 @@ export interface CheckoutAttemptRecord {
 
 const PANEL_KEY_PATTERN = /^[a-z][a-zA-Z0-9-]{0,39}$/;
 
+/** @ensures exact: result === (value === "dashboard" || value === "dashboard-resume" || value === "mission-preview") */
 export function isCheckoutSurface(value: unknown): value is CheckoutSurface {
   return typeof value === 'string' && (CHECKOUT_SURFACES as readonly string[]).includes(value);
 }
 
+/**
+ * @ensures kept: result === null || result === value
+ * @ensures bounded: result === null || (result.length >= 1 && result.length <= 40)
+ * @ensures notText: implies(typeof value !== "string" || value === "" || value === "Panel", result === null)
+ */
 export function parseCheckoutPanelKey(value: unknown): string | null {
   return typeof value === 'string' && PANEL_KEY_PATTERN.test(value) ? value : null;
 }

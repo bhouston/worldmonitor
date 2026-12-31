@@ -17,7 +17,13 @@ export const IMPLICATIONS_HEADING_PREFIX = 'WHAT THIS MEANS FOR';
 /** The fixed headings, in capitals, without the per-country implications heading. */
 export const BRIEF_FIXED_SECTION_HEADINGS = Object.freeze(Object.values(FIXED_HEADINGS));
 
-/** The heading the server writes for a section key. */
+/**
+ * The heading the server writes for a section key.
+ * @param {"situation" | "risks" | "outlook" | "watch" | "implications"} key
+ * @param {string} countryName
+ * @ensures fixed: implies(key === "risks", result === "KEY RISKS") && implies(key === "watch", result === "WATCH ITEMS")
+ * @ensures implications: implies(key === "implications", result.startsWith("WHAT THIS MEANS FOR"))
+ */
 export function briefSectionHeading(key, countryName) {
   if (key === 'implications') return `${IMPLICATIONS_HEADING_PREFIX} ${String(countryName || '').toUpperCase()}`;
   return FIXED_HEADINGS[key];

@@ -58,7 +58,13 @@ export const UNKNOWN_CLIENT_NAME = 'Unknown Client';
 
 const MCP_GRANT_NAME_PREFIX = 'Connected via ';
 
-/** Display name of an OAuth MCP grant row, from the client's client_name. */
+/**
+ * Display name of an OAuth MCP grant row, from the client's client_name.
+ * @param {unknown} clientName
+ * @returns {string}
+ * @ensures prefix: result.startsWith("Connected via ")
+ * @ensures noName: implies(typeof clientName !== "string" || clientName === "", result === "Connected via Unknown Client")
+ */
 export function mcpGrantName(clientName) {
   const name = typeof clientName === 'string' && clientName.trim() ? clientName : UNKNOWN_CLIENT_NAME;
   return `${MCP_GRANT_NAME_PREFIX}${name}`;
@@ -67,6 +73,10 @@ export function mcpGrantName(clientName) {
 /**
  * Sanitized MCP client display name, filtering out the synthetic placeholder
  * stored when a client registers without a `client_name`.
+ * @param {unknown} raw
+ * @returns {string | null}
+ * @ensures limit: implies(result !== null, result.length >= 1 && result.length <= 64)
+ * @ensures placeholder: implies(raw === "Unknown Client", result === null)
  */
 export function normalizeMcpClientName(raw) {
   const cleaned = sanitizeClientName(raw);
@@ -77,6 +87,10 @@ export function normalizeMcpClientName(raw) {
 /**
  * Display name of an OAuth MCP grant, extracted from the row name built by
  * mcpGrantName(). Returns null when the grant has no real client name.
+ * @param {unknown} grantName
+ * @returns {string | null}
+ * @ensures limit: implies(result !== null, result.length >= 1 && result.length <= 64)
+ * @ensures placeholder: implies(grantName === "Connected via Unknown Client", result === null)
  */
 export function mcpGrantClientName(grantName) {
   if (typeof grantName !== 'string') return null;
@@ -108,7 +122,13 @@ export const CHATGPT_OAUTH_CLIENT_ID = 'https://chatgpt.com/oauth/client.json';
  */
 export const NON_CHATGPT_CLIENT_SOURCES = Object.freeze(['claude', 'codex', 'cursor', 'gemini', 'grok-bot', 'perplexity']);
 
-/** True when a redirect host belongs to ChatGPT's OAuth callback domains. */
+/**
+ * True when a redirect host belongs to ChatGPT's OAuth callback domains.
+ * @param {unknown} host
+ * @returns {boolean}
+ * @ensures known: implies(host === "chatgpt.com" || host === "chat.openai.com", result)
+ * @ensures other: implies(typeof host !== "string" || host === "example.com" || host === "", !result)
+ */
 export function isChatGptRedirectHost(host) {
   if (typeof host !== 'string') return false;
   const normalized = host.trim().toLowerCase().replace(/\.+$/, '');
@@ -142,6 +162,10 @@ export const MAX_CLIENT_NAME_LENGTH = 64;
  * Normalize a raw `?ref=` value. Returns the lowercased ref when it is under
  * the agent namespace, otherwise null (an affiliate code, a `welcome-*` tag or
  * garbage is not an agent ref).
+ * @param {unknown} raw
+ * @returns {string | null}
+ * @ensures shape: implies(result !== null, result.length <= 64)
+ * @ensures other: implies(raw === "welcome" || raw === "", result === null)
  */
 export function normalizeAgentRef(raw) {
   if (typeof raw !== 'string') return null;
@@ -190,6 +214,10 @@ export function agentSourceFromRef(ref) {
 /**
  * Trim an MCP clientInfo.name for logging: bounded, printable ASCII only, so a
  * hostile client cannot inject control characters or bloat each log line.
+ * @param {unknown} raw
+ * @returns {string | null}
+ * @ensures printable: implies(raw === "Unknown Client", result === "Unknown Client")
+ * @ensures limit: implies(result !== null, result.length >= 1 && result.length <= 64)
  */
 export function sanitizeClientName(raw) {
   if (typeof raw !== 'string') return null;

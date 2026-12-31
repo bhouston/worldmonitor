@@ -55,6 +55,7 @@ export interface SkewProtectionRewriteResult {
   edits: TextEdit[];
 }
 
+/** @ensures bounded: result === null || (result.length >= 1 && result.length <= 128) */
 export function resolveVercelSkewDeploymentId(
   env: Readonly<Record<string, string | undefined>>,
 ): string | null {
@@ -64,6 +65,11 @@ export function resolveVercelSkewDeploymentId(
   return deploymentId;
 }
 
+/**
+ * @ensures path: implies(url === "/a.js", result === "/a.js?dpl=" + deploymentId)
+ * @ensures query: implies(url === "/a.js?v=1#top", result === "/a.js?v=1&dpl=" + deploymentId + "#top")
+ * @ensures present: implies(url === "/a.js?dpl=x", result === url)
+ */
 export function appendSkewProtectionQuery(url: string, deploymentId: string): string {
   const hashIndex = url.indexOf('#');
   const withoutHash = hashIndex === -1 ? url : url.slice(0, hashIndex);
@@ -101,9 +107,17 @@ export function patchVitePreloadHelperCssCheck(code: string): string {
   return code.replace(VITE_PRELOAD_CSS_CHECK_RE, '$1.split(/[?#]/, 1)[0].endsWith($2.css$2)');
 }
 
+/**
+ * @requires Number.isInteger(value) && -100000000 <= value && value <= 100000000
+ * @ensures notEmpty: result.length >= 1
+ */
 function encodeVlq(value: number): string {
   let vlq = value < 0 ? ((-value) << 1) + 1 : value << 1;
   let encoded = '';
+  /**
+   * @invariant Number.isInteger(vlq) && 0 <= vlq
+   * @decreases vlq
+   */
   do {
     let digit = vlq & 31;
     vlq >>>= 5;
@@ -130,9 +144,17 @@ function decodeFirstVlq(segment: string): { value: number; nextIndex: number } {
   return { value, nextIndex: index };
 }
 
+/**
+ * @requires code.length <= 1000000000
+ * @ensures firstLine: result.length >= 1 && result[0] === 0
+ */
 function buildLineStartsUpTo(code: string, maxOffset: number): number[] {
   const starts = [0];
   let pos = code.indexOf('\n');
+  /**
+   * @invariant starts.length >= 1 && starts[0] === 0 && Number.isInteger(pos) && -1 <= pos && pos < code.length && starts.length <= (pos === -1 ? code.length + 1 : pos + 1)
+   * @decreases pos === -1 ? 0 : code.length - pos
+   */
   while (pos !== -1 && pos < maxOffset) {
     starts.push(pos + 1);
     pos = code.indexOf('\n', pos + 1);
@@ -140,9 +162,18 @@ function buildLineStartsUpTo(code: string, maxOffset: number): number[] {
   return starts;
 }
 
+/**
+ * @requires 1 <= lineStarts.length && lineStarts.length <= 1000000 && lineStarts[0] === 0 && 0 <= offset && offset <= 1000000000
+ * @ensures line: 0 <= result.line && result.line < lineStarts.length
+ * @ensures column: result.col >= 0
+ */
 function offsetToLineCol(lineStarts: readonly number[], offset: number): { line: number; col: number } {
   let lo = 0;
   let hi = lineStarts.length - 1;
+  /**
+   * @invariant Number.isInteger(lo) && Number.isInteger(hi) && 0 <= lo && lo <= hi + 1 && hi < lineStarts.length && (lo === 0 || lineStarts[lo - 1] <= offset) && (hi === lineStarts.length - 1 || !(lineStarts[hi + 1] <= offset))
+   * @decreases hi - lo + 1
+   */
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     if (lineStarts[mid]! <= offset) lo = mid + 1;

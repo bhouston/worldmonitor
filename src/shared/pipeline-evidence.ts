@@ -24,6 +24,7 @@ export type PipelinePublicBadge = 'flowing' | 'reduced' | 'offline' | 'disputed'
 
 export type PipelineLifecycleState = 'cancelled' | 'closed';
 
+/** @ensures result === (v === "cancelled" || v === "closed") */
 export function isPipelineLifecycleState(v: unknown): v is PipelineLifecycleState {
   return v === 'cancelled' || v === 'closed';
 }
@@ -74,6 +75,10 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
  * Freshness guard: if lastEvidenceUpdate is older than PIPELINE_EVIDENCE_STALENESS_DAYS,
  * a non-"flowing" badge drops to "disputed" (we don't claim a pipeline is
  * offline on 3-week-old evidence; we say we're unsure).
+ * @ensures missing: implies(evidence === null || evidence === undefined, result === "disputed")
+ * @ensures needsOffline: implies(result === "offline", evidence !== null && evidence !== undefined && evidence.physicalState === "offline")
+ * @ensures reduced: implies(result === "reduced", evidence !== null && evidence !== undefined && evidence.physicalState === "reduced" && evidence.lastEvidenceUpdate !== undefined)
+ * @ensures flowing: implies(evidence !== null && evidence !== undefined && evidence.lifecycleState === undefined, (result === "flowing") === (evidence.physicalState === "flowing"))
  */
 export function derivePipelinePublicBadge(
   evidence: PipelineEvidenceInput | null | undefined,
@@ -126,6 +131,7 @@ export function derivePipelinePublicBadge(
   return 'disputed';
 }
 
+/** @ensures undated: implies(iso === undefined || iso === "", result) */
 function isStale(iso: string | undefined, nowMs: number): boolean {
   if (!iso) return true;
   const t = new Date(iso).getTime();
@@ -139,6 +145,8 @@ function isStale(iso: string | undefined, nowMs: number): boolean {
  * cannot change with the passage of time (flowing, cancelled, closed, or
  * already disputed). At `nowMs <= expiry`, the derived badge is unchanged; at
  * `nowMs > expiry`, `derivePipelinePublicBadge` demotes it to 'disputed'.
+ * @ensures timeless: implies(badge !== "offline" && badge !== "reduced", result === Infinity)
+ * @ensures aTime: !Number.isNaN(result)
  */
 export function pipelineBadgeExpiryMs(
   evidence: PipelineEvidenceInput | null | undefined,
@@ -158,6 +166,10 @@ export function pipelineBadgeExpiryMs(
  * correct; always preferring gas over oil is wrong. Versions are expected
  * to look like "v1", "v2", etc.; falls back to lexicographic for anything
  * else so odd data still returns SOMETHING deterministic.
+ * @ensures oneOfThem: result === "v1" || result === (a ?? "").trim() || result === (b ?? "").trim()
+ * @ensures bothMissing: implies(a === undefined && b === undefined, result === "v1")
+ * @ensures onlyFirst: implies(a === "v2" && b === undefined, result === "v2")
+ * @ensures onlySecond: implies(a === undefined && b === "v2", result === "v2")
  */
 export function pickNewerClassifierVersion(
   a: string | undefined,
@@ -177,6 +189,7 @@ export function pickNewerClassifierVersion(
   return va >= vb ? va : vb;
 }
 
+/** @ensures implies(v === "" || v === "v" || v === "2", result === null) */
 function parseVNum(v: string): number | null {
   const m = v.match(/^v(\d+)$/i);
   if (!m) return null;
@@ -189,6 +202,10 @@ function parseVNum(v: string): number | null {
  * ISO string (or empty). Used for aggregate fetchedAt across gas + oil
  * registries — the two seeders cron independently so the newer cycle
  * should be the reported timestamp, not whichever arbitrarily comes first.
+ * @ensures oneOfThem: result === "" || result === a || result === b
+ * @ensures bothMissing: implies(a === undefined && b === undefined, result === "")
+ * @ensures onlyFirst: implies(a !== undefined && b === undefined, result === a)
+ * @ensures onlySecond: implies(a === undefined && b !== undefined, result === b)
  */
 export function pickNewerIsoTimestamp(
   a: string | undefined,

@@ -26,6 +26,11 @@ const TAIL = /^(.*\S)\s+[-–—|]\s+([^-–—|:]{1,60})$/;
 const SEPARATOR = /\s+[-–—|]\s+|[:|–—]/g;
 const TOPIC = new Set(['war', 'conflict', 'crisis', 'tensions', 'standoff']);
 const PREPOSITION = new Set(['in', 'on', 'with', 'between']);
+/**
+ * @param {string | null | undefined} text
+ * @ensures missing: implies(text === null || text === undefined || text === "", result === "")
+ * @ensures kept: implies(text === "news", result === "news")
+ */
 const normalizeName = (text) => String(text ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 const withoutLiveLabels = (text) => text.replace(LIVE_LABEL, ' ').replace(SEPARATOR, ' ').replace(/\s+/g, ' ').trim();
 

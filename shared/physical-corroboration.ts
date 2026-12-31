@@ -377,10 +377,19 @@ function collectModalitiesInState(
   return SENSOR_MODALITIES.filter((modality) => present.has(modality));
 }
 
+/**
+ * @ensures kept: implies(raw !== undefined, result === raw)
+ * @ensures fallback: implies(raw === undefined, result === "general")
+ */
 function resolveCategory(raw: ClaimCategory | undefined): ClaimCategory {
   return typeof raw === 'string' && (CLAIM_CATEGORIES as readonly string[]).includes(raw) ? raw : 'general';
 }
 
+/**
+ * @ensures range: result >= 0 && result <= 1
+ * @ensures valid: implies(raw !== undefined && raw >= 0 && raw <= 1, result === raw)
+ * @ensures missing: implies(raw === undefined, result === 0.75)
+ */
 function resolveConfidenceFloor(raw: number | undefined): number {
   return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 && raw <= 1
     ? raw

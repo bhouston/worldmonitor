@@ -87,6 +87,7 @@ export function isAboutYouOption(questionId: AboutYouChoiceQuestionId, optionId:
   return (ABOUT_YOU_CHOICE_QUESTIONS[questionId] as readonly string[]).includes(optionId);
 }
 
+/** @ensures exact: result === (value === "dashboard" || value === "activation" || value === "mcp-connect" || value === "churn-ask" || value === "churn-email") */
 export function isAboutYouSurface(value: string): value is AboutYouSurface {
   return (ABOUT_YOU_SURFACES as readonly string[]).includes(value);
 }

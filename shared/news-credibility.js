@@ -44,12 +44,25 @@ export const CREDIBILITY_HIGH_RISK_CAP = 40;
 export const CREDIBILITY_CORROBORATION_CAP = 5;
 export const CREDIBILITY_CORROBORATION_PER_SOURCE = 20;
 
+/**
+ * @param {unknown} value
+ * @param {number} fallback
+ * @param {number} min
+ * @param {number} max
+ * @requires Number.isInteger(min) && Number.isInteger(max) && min <= max && min >= 0 && max <= 100 && !Number.isNaN(fallback)
+ * @ensures range: result === fallback || (result >= min && result <= max)
+ * @ensures missing: implies(value === undefined, result === fallback)
+ */
 function clampInt(value, fallback, min, max) {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
+/**
+ * @param {unknown} sourceTier
+ * @ensures aScore: result === 100 || result === 75 || result === 50 || result === 25
+ */
 function tierScore(sourceTier) {
   const tier = clampInt(sourceTier, 4, 1, 4);
   if (tier === 1) return CREDIBILITY_TIER_SCORES[1];
@@ -57,6 +70,12 @@ function tierScore(sourceTier) {
   return tier === 3 ? CREDIBILITY_TIER_SCORES[3] : CREDIBILITY_TIER_SCORES[4];
 }
 
+/**
+ * @param {string | undefined} propagandaRisk
+ * @ensures known: implies(propagandaRisk === "low", result === 100) && implies(propagandaRisk === "medium", result === 50) && implies(propagandaRisk === "high", result === 12)
+ * @ensures range: result >= 12 && result <= 100
+ * @ensures other: implies(propagandaRisk === undefined || propagandaRisk === "unknown" || propagandaRisk === "", result === 35)
+ */
 function riskScore(propagandaRisk) {
   if (propagandaRisk === 'low' || propagandaRisk === 'medium' || propagandaRisk === 'high') {
     return CREDIBILITY_RISK_SCORES[propagandaRisk];
@@ -64,6 +83,12 @@ function riskScore(propagandaRisk) {
   return CREDIBILITY_RISK_SCORES.unknown;
 }
 
+/**
+ * @param {number | undefined} count
+ * @ensures range: result >= 0 && result <= 100
+ * @ensures full: implies(count !== undefined && Number.isFinite(count) && count >= 5, result === 100)
+ * @ensures missing: implies(count === undefined || Number.isNaN(count) || count <= 0, result === 0)
+ */
 function corroborationScore(count) {
   const finite = count !== undefined && Number.isFinite(count) ? count : 0;
   const capped = Math.min(Math.max(finite, 0), CREDIBILITY_CORROBORATION_CAP);

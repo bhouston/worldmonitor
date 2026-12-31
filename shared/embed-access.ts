@@ -41,6 +41,10 @@ export interface EmbedAccessEntitlement {
  * `tier >= 1` is checked alongside the flag rather than trusting it alone: the
  * flag is what a pricing change edits and what the paywall ledger can see, the
  * tier is the floor that no catalog typo can lower.
+ * @ensures missing: implies(entitlement === null || entitlement === undefined, !result)
+ * @ensures expired: implies(entitlement !== null && entitlement !== undefined && entitlement.validUntil < now, !result)
+ * @ensures flagNeeded: implies(entitlement !== null && entitlement !== undefined && entitlement.features.embedAccess === undefined, !result)
+ * @ensures tierNeeded: implies(entitlement !== null && entitlement !== undefined && entitlement.features.tier < 1, !result)
  */
 export function hasEmbedAccess(
   entitlement: EmbedAccessEntitlement | null | undefined,
@@ -54,6 +58,10 @@ export function hasEmbedAccess(
   );
 }
 
+/**
+ * @ensures pro: implies(role === "pro", result)
+ * @ensures missing: implies(role !== "pro" && (entitlement === null || entitlement === undefined), !result)
+ */
 export function hasAccountEmbedAccess(
   role: 'free' | 'pro' | undefined,
   entitlement: EmbedAccessEntitlement | null | undefined,
@@ -81,6 +89,9 @@ export const EMBED_PARENT_ORIGIN_HEADER = 'X-WorldMonitor-Embed-Origin';
  * because the frame reports the copier's origin. It cannot stop a custom
  * client that sends a forged header, so it is a reuse control, not
  * authentication.
+ * @ensures unrestricted: implies(allowedOrigins === undefined || allowedOrigins.length === 0, result)
+ * @ensures failsClosed: implies(allowedOrigins !== undefined && allowedOrigins.length > 0 && (parentOrigin === undefined || parentOrigin === null || parentOrigin === "" || parentOrigin === "null"), !result)
+ * @ensures exactMatch: implies(allowedOrigins !== undefined && allowedOrigins.length > 0 && result, parentOrigin !== null && parentOrigin !== undefined && allowedOrigins.includes(parentOrigin))
  */
 export function isEmbedOriginAllowed(
   allowedOrigins: readonly string[] | undefined,
