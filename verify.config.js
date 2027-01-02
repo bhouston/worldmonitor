@@ -1,1 +1,1 @@
-export default { project: './verifyscript.tsconfig.json' };
+export default { heapSize: '4g', project: './verifyscript.tsconfig.json' };
