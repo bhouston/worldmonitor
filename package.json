@@ -301,7 +301,7 @@
     "sax": "^1.6.0",
     "tsx": "^4.21.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "verifyscript": "0.0.24",
+    "verifyscript": "0.0.26",
     "vite": "^6.4.6",
     "vite-plugin-pwa": "^1.2.0",
     "vitest": "^4.1.12",
