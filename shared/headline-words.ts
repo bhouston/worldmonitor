@@ -46,7 +46,9 @@ const APOSTROPHES = /[‘’ʼ`´]/g;
  * A word reduced to the form its other inflections share: "kills", "killed"
  * and "killing" are "kill"; "Israeli" and "Israel" are "israel". Crude on
  * purpose: it only has to make two wordings of one fact agree.
- * @ensures sameWord: implies(word === "kills" || word === "killed" || word === "killing", result === "kill")
+ * @ensures present: implies(word === "kills", result === "kill")
+ * @ensures past: implies(word === "killed", result === "kill")
+ * @ensures progressive: implies(word === "killing", result === "kill")
  * @ensures notLonger: result.length <= word.length
  */
 function stem(word: string): string {
